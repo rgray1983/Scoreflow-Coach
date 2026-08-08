@@ -21,10 +21,10 @@ export default function ReviewPage() {
           <p className="eyebrow">Review mode</p>
           <h2>After the whistle.</h2>
           <p className="hero-summary">
-            Match Summary becomes the first Review surface once Live Match writes permanent set and event data (Phase 3). Until then, this hub holds reports and the coaching loop back into Practice.
+            Completed matches now persist sets and permanent events from Live Match. Full Match Summary polish is Phase 3 — reopen here to correct a result.
           </p>
           <div className="hero-actions">
-            <NavLink className="button button-primary" to="/reports">Open Reports</NavLink>
+            <NavLink className="button button-primary" to="/live-match">Open Live</NavLink>
             <NavLink className="button button-quiet" to="/practice">Practice focus</NavLink>
           </div>
         </div>
@@ -32,7 +32,7 @@ export default function ReviewPage() {
           <div><span>Completed</span><strong>{completed.length}</strong></div>
           <div><span>Scheduled done</span><strong>{recentScheduled.length}</strong></div>
           <div><span>Live records</span><strong>{matches.filter((match) => match.status === 'live').length}</strong></div>
-          <div><span>Phase</span><strong>3</strong></div>
+          <div><span>Events</span><strong>{completed.reduce((sum, match) => sum + (match.events?.length ?? 0), 0)}</strong></div>
         </div>
       </section>
 
@@ -51,23 +51,29 @@ export default function ReviewPage() {
                 <span>○</span>
                 <div>
                   <strong>No completed matches yet</strong>
-                  <small>Finish a Live Match lifecycle (Phase 2) to unlock Summary.</small>
+                  <small>Complete a Live Match to save sets and timeline events here.</small>
                 </div>
               </div>
             )}
-            {completed.map((match) => (
-              <div className="practice-row" key={match.id}>
-                <span>M</span>
-                <div>
-                  <strong>vs {match.opponent || 'Opponent'}</strong>
-                  <small>
-                    {match.winner ? `Winner: ${match.winner}` : 'Result pending'}
-                    {match.completedAt ? ` · ${formatDate(match.completedAt.slice(0, 10))}` : ''}
-                  </small>
-                </div>
-                <em>Soon</em>
-              </div>
-            ))}
+            {completed.map((match) => {
+              const homeSets = match.sets.filter((set) => set.winner === 'home').length;
+              const awaySets = match.sets.filter((set) => set.winner === 'away').length;
+              return (
+                <NavLink className="practice-row" key={match.id} to={`/live-match?reopen=${match.id}`}>
+                  <span>M</span>
+                  <div>
+                    <strong>vs {match.opponent || 'Opponent'}</strong>
+                    <small>
+                      {homeSets}–{awaySets}
+                      {match.winner ? ` · ${match.winner} win` : ''}
+                      {match.events?.length ? ` · ${match.events.length} events` : ''}
+                      {match.completedAt ? ` · ${formatDate(match.completedAt.slice(0, 10))}` : ''}
+                    </small>
+                  </div>
+                  <em>Reopen</em>
+                </NavLink>
+              );
+            })}
             {completed.length === 0 && recentScheduled.map((event) => (
               <div className="practice-row" key={event.id}>
                 <span>M</span>

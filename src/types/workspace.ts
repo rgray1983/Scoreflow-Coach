@@ -17,6 +17,39 @@ export type RosterMembership = { id:string; playerId:string; teamId:string; seas
 export type ScheduleEvent = { id:string; teamId:string; seasonId:string; type:ScheduleEventType; title:string; date:string; startTime:string; arrivalTime:string; endTime:string; opponent:string; locationType:ScheduleLocationType; venue:string; address:string; court:string; travelNotes:string; notes:string; status:ScheduleEventStatus; createdAt:string; updatedAt:string };
 
 export type MatchSetRecord = { number:number; homeScore:number; awayScore:number; winner:MatchSide | ''; completedAt:string };
+export type MatchEventRecord = {
+  id:string;
+  kind:string;
+  label:string;
+  at:string;
+  atIso:string;
+  setNumber:number;
+  homeScore:number;
+  awayScore:number;
+  playerId:string;
+  side:MatchSide | '';
+};
+export type MatchRuntimeSnapshot = {
+  homeScore:number;
+  awayScore:number;
+  set:number;
+  homeSets:number;
+  awaySets:number;
+  serving:MatchSide;
+  rotation:number;
+  courtIds:string[];
+  benchIds:string[];
+  positions:Record<string,{x:number;y:number}>;
+  homeTimeouts:number;
+  awayTimeouts:number;
+  liberoOnCourt:boolean;
+  liberoReplacedPlayerId:string;
+  selectedPlayerId:string;
+  phase:'playing' | 'set-complete' | 'match-complete';
+  pendingSetWinner:MatchSide | '';
+  completed:boolean;
+  winner:MatchSide | '';
+};
 export type MatchRecord = {
   id:string;
   scheduleEventId:string;
@@ -33,6 +66,8 @@ export type MatchRecord = {
   liberoPlayerId:string;
   status:MatchStatus;
   sets:MatchSetRecord[];
+  events:MatchEventRecord[];
+  runtime?:MatchRuntimeSnapshot;
   winner:MatchSide | '';
   startedAt:string;
   completedAt:string;

@@ -33,14 +33,24 @@ Canonical screen plan: `docs/REDESIGN_BLUEPRINT.md`.
 - Match Setup UI and drag substitutions (PR-010 partial)
 - Standalone `Scoreflow-Coach` repo import from `export/coach-standalone`
 
-### In progress — Phase 1 IA + Today Hub
+### In progress — Phase 2 Live Match lifecycle
+
+- Set completion rules + Set Complete overlay
+- Next-set transition + deciding set target
+- Match completion + persistent MatchSet / Match result + events
+- Full state-snapshot Undo
+- Serve-aware rotation on side-out
+- Libero replacement workflow separate from subs
+- Schedule event completion + reopen completed match
+
+### Done — Phase 1 IA + Today Hub
 
 - Primary nav collapsed to Today / Team / Prepare / Live / Review
 - Today Hub: resume live, next match, practice lane, alerts
 - Team / Prepare / Review mode hubs; deep routes preserved
 - Live Match + Rotation Studio fullscreen shells unchanged
 
-### Next — Complete PR-010 match lifecycle
+### Next — Match Summary (Phase 3)
 
 - Real set and match completion rules
 - Set Complete overlay and next-set transition
