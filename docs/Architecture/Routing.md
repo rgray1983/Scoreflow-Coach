@@ -1,38 +1,38 @@
 # ScoreFlow Coach Routing
 
-## Primary routes
+## Primary modes (nav)
 
-- `/` — Coach Hub
-- `/schedule` — schedule and calendar
-- `/teams` — organizations and teams
-- `/seasons` — season management
-- `/players` — player profiles
-- `/rosters` — season roster management
-- `/live-match` — live match hub
-- `/rotations` — rotation creator and library
-- `/reports` — match, team, season, and player reports
-- `/settings` — organization, team, account, and app settings
+| Mode | Hub route |
+|---|---|
+| Today | `/` |
+| Team | `/team` |
+| Prepare | `/prepare` |
+| Live | `/live-match` |
+| Review | `/review` |
 
-## Planned navigation consolidation
+## Deep routes (preserved)
 
-Teams, seasons, and the player directory are setup-oriented tools that change less often than schedule, roster, match, rotation, and reporting workflows. Once Settings and the working Roster module can expose these tools without dead ends, the primary navigation should prioritize daily coaching work:
+| Surface | Route | Mode |
+|---|---|---|
+| Roster / Team HQ | `/rosters` | Team |
+| Players | `/players` | Team |
+| Program (orgs/teams/seasons) | `/teams` | Team |
+| Settings | `/settings` | Team |
+| Schedule | `/schedule` | Prepare |
+| Practice | `/practice` | Prepare |
+| Rotation Studio | `/rotations` | Prepare |
+| Reports | `/reports` | Review |
 
-- Hub
-- Schedule
-- Roster
-- Live
-- Rotations
-- Reports
-- More
+Canonical IA: `docs/REDESIGN_BLUEPRINT.md` and `docs/NAVIGATION.md`.
 
-Program setup and the player directory will then move under Settings or More while retaining their routes for deep linking and direct access.
+## Fullscreen shells
 
-The Roster route remains a primary daily workspace because availability, injuries, starters, lineups, and match preparation change throughout a season.
+- `/live-match` and `/rotations` hide sidebar, topbar, and mobile nav.
 
 ## Routing rules
 
 - Routes remain usable as installed PWA deep links.
-- Phone navigation prioritizes the most frequent actions and places secondary routes in More.
-- iPad navigation may expose the complete primary route set.
+- Phone and iPad primary nav show the five coach modes only.
+- Setup surfaces stay reachable under Team / Prepare / Review hubs.
 - A route should not own data that belongs to another module; it reads shared entities through services and typed models.
 - Route-level code splitting may be added when feature modules grow.

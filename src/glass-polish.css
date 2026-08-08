@@ -35,16 +35,19 @@ body {
   -webkit-backdrop-filter: blur(18px) saturate(118%);
 }
 
-.hero-card {
+.today-hero {
   background:
     radial-gradient(circle at 78% 20%, rgba(239, 51, 64, 0.18), transparent 34%),
     linear-gradient(140deg, rgba(40, 17, 24, 0.58), rgba(13, 18, 28, 0.62));
 }
 
-.match-preview,
-.quick-card,
+.today-scorecard,
+.mode-destination,
+.today-session,
+.today-alert,
+.prepare-next-chip,
 .practice-row,
-.metric-grid > div,
+.mode-metric-strip > div,
 .structure-counts > div,
 .structure-card,
 .form-grid input,
@@ -53,13 +56,16 @@ body {
   border-color: var(--border);
 }
 
-.match-preview { border-radius: var(--radius-lg); }
-.quick-card,
+.today-scorecard { border-radius: var(--radius-lg); }
+.mode-destination,
+.today-session,
+.today-alert,
+.prepare-next-chip,
 .practice-row,
-.metric-grid > div,
+.mode-metric-strip > div,
 .structure-counts > div,
 .structure-card { border-radius: var(--radius-md); }
-.quick-icon,
+.mode-destination-icon,
 .structure-mark,
 .season-status,
 .add-structure-button,
@@ -70,7 +76,7 @@ body {
 .form-grid select,
 .button { border-radius: 9px; }
 
-.quick-card:hover,
+.mode-destination:hover,
 .structure-card:hover {
   background-color: rgba(255, 255, 255, 0.045);
 }

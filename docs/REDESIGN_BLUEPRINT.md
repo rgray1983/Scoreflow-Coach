@@ -1,0 +1,198 @@
+# ScoreFlow Coach Redesign Blueprint
+
+Product thesis: ScoreFlow Coach is a **court-side volleyball coaching operating system** — live broadcast console + whiteboard + playbook. Not a generic stats app, not club SaaS, not a dashboard product.
+
+Primary viewport: **iPad landscape `1180×820`**. Identity: dark premium frosted-glass ScoreFlow with team-color accents.
+
+Connected loop to protect:
+
+```
+Schedule → Practice → Rotations → Live Match → Summary → Practice focus
+```
+
+Unique surfaces that must stay elevated:
+
+- Court-first Live Match (players on court are the UI)
+- Radial two-touch SVG stat wheel
+- Independent score and stats
+- Formation-sequence Rotation Studio with real roster roles
+- Dark premium ScoreFlow look, iPad-first
+
+---
+
+## Phase map
+
+| Phase | Scope | Status |
+|---|---|---|
+| 0 | Import standalone Coach root onto `Scoreflow-Coach` main; typecheck/build green | Done |
+| 1 | IA + Today Hub + 5-mode nav shell; keep Live Match + Rotation Studio routes | This PR |
+| 2 | Live Match lifecycle truth (sets, undo, serve-aware rotate, libero, persistence) | Next |
+| 3 | Match Summary as first Review surface | Later |
+| 4 | Rotation Studio polish (systems, roles, formations, share/teach) | Later |
+| 5 | Practice linked to match pain points | Later |
+| 6 | Settings / branding / defaults | Later |
+| Later | Tryouts, Team Portal, advanced analytics / AI / video | Deferred |
+
+---
+
+## Information architecture — five coach modes
+
+Primary navigation collapses to five modes. Teams / Players / Settings are **setup**, not daily peers of Live Match.
+
+| Mode | Route hub | Owns | Deep routes (preserved) |
+|---|---|---|---|
+| **Today** | `/` | Next match, resume live, today’s practice, alerts | — |
+| **Team** | `/team` | Roster, lineup, players, availability, program setup | `/rosters`, `/players`, `/teams` |
+| **Prepare** | `/prepare` | Schedule, practice, Rotation Studio | `/schedule`, `/practice`, `/rotations` |
+| **Live** | `/live-match` | Fullscreen match execution | `/live-match` |
+| **Review** | `/review` | Match summary, reports, trends | `/reports` |
+
+Settings lives at `/settings` (placeholder until Phase 6), reachable from Team setup and the shell footer — not a sixth primary mode.
+
+### Shell rules
+
+- Sidebar (desktop/iPad) and bottom nav (phone) show only the five modes.
+- Live Match and Rotation Studio remain **fullscreen shells** that hide sidebar / topbar / mobile nav.
+- Active mode highlighting follows deep routes (e.g. `/schedule` activates Prepare).
+- Context bar (org / team / season) remains on management surfaces; not on Live or Rotation Studio.
+
+---
+
+## Screen-by-screen plan
+
+### 1. Today (`/`) — coach operating hub
+
+**Job:** Answer “what do I do right now?” in one composition. Not a dashboard of equal widgets.
+
+**First viewport (1180×820):**
+
+1. **Primary strip** — one dominant action zone:
+   - If a live match snapshot / `MatchRecord.status === 'live'` exists → **Resume Live Match** (primary CTA)
+   - Else if a match is scheduled today / next → **Enter Match Mode** with opponent, time, venue
+   - Else if practice is today → **Open today’s practice**
+   - Else → prompt to schedule or open Prepare
+2. **Today lane** — today’s practice (or next practice) + short notes focus
+3. **Alerts** — availability gaps, missing starters, incomplete lineup, unfinished live state
+4. **Secondary jump** — compact links into Team / Prepare / Review (not competing hero cards)
+
+**Do not put in the first viewport:** season stats grids, equal-weight tool catalogs, multi-promo strips, SaaS metric walls.
+
+**Data sources (Phase 1):** workspace schedule, roster memberships, local `scoreflow-live-match-v3`, workspace `matches`.
+
+**Phase 2+ additions:** set/match completion alerts, reopen completed match, schedule event completion badges.
+
+---
+
+### 2. Team (`/team`) — roster truth + setup
+
+**Job:** One place for who plays and how the program is configured.
+
+**Hub layout:**
+
+| Zone | Purpose | Links to |
+|---|---|---|
+| Roster / Team HQ | Lineup, roles, starters, libero, captains, availability | `/rosters` |
+| Players | Profiles owned here; jersey/role assignment stays on Roster | `/players` |
+| Program | Organizations, teams, seasons, branding colors | `/teams` |
+| Settings entry | Defaults, branding polish (Phase 6) | `/settings` |
+
+**Phase 1:** Mode landing with ContextBar + destination rows into existing pages. No rewrite of Roster/Players/Teams internals.
+
+**Later:** Availability calendar, guest players, captain tools — still under Team, never as top-level nav.
+
+---
+
+### 3. Prepare (`/prepare`) — before whistle
+
+**Job:** Build the week’s plan and the formations that enter Live Match.
+
+| Surface | Purpose | Route |
+|---|---|---|
+| Schedule | Matches, practices, tournaments, status | `/schedule` |
+| Practice | Timed plan, focus, drill blocks | `/practice` |
+| Rotation Studio | Formation-sequence creator (fullscreen) | `/rotations` |
+
+**Phase 1:** Prepare hub cards that route into existing Schedule / Practice / Rotation Studio without changing their internal UX.
+
+**Phase 4–5:** Rotation Studio depth; Practice suggestions from Review pain points; Schedule → Match Setup handoff remains the spine.
+
+---
+
+### 4. Live (`/live-match`) — fullscreen execution
+
+**Job:** Courtside broadcast console. Protect existing interaction model.
+
+**Keep sacred:**
+
+- Players on court are the UI
+- Two-touch radial SVG wheel
+- Score independent of stats
+- Bench substitutions, timeouts, timeline
+- Fullscreen shell; deliberate exit (Resume / Save & Exit / New match)
+
+**Phase 2 (not this PR) — lifecycle truth:**
+
+1. Real set-completion rules + Set Complete overlay
+2. Next-set transition + deciding set target
+3. Match completion + persistent `MatchSet` / `Match` result
+4. Full state-snapshot Undo
+5. Serve-aware rotation on side-out
+6. Libero replacement workflow separate from subs
+7. Schedule event completion
+8. Reopen completed match
+9. Permanent match events for Reports
+
+Phase 1 only ensures Live remains reachable as a primary mode and that Today can **resume** an in-progress snapshot.
+
+---
+
+### 5. Review (`/review`) — after the whistle
+
+**Job:** Close the coaching loop — what happened, what to fix at practice.
+
+| Surface | Purpose | Timing |
+|---|---|---|
+| Match Summary | Final score, sets, key stats, timeline, coach notes | Phase 3 |
+| Reports | Season / player / rotation reports | After permanent events |
+| Trends | Side-out, serving runs, rotation performance | Later |
+
+**Phase 1:** Review hub with empty/completed-match list from workspace + Reports placeholder. CTA back into Practice / Rotation Studio for “fix focus” (link only; intelligence comes later).
+
+---
+
+## Visual / UX constraints (non-negotiable)
+
+- Mobile + iPad first; prefer `1180×820`
+- Hide visible scrollbars
+- Frosted-glass ScoreFlow look; team primary/secondary accents
+- Compact professional corners (existing radius tokens)
+- No purple SaaS / generic AI dashboard aesthetics
+- Do not copy iStatVball / SoloStats chrome
+- No endless CSS override piles — extend tokens cleanly
+- Explicit TypeScript; no unsafe silencing
+- Build/typecheck green after every major change
+
+---
+
+## Phase 1 implementation checklist
+
+- [x] Force-update `main` from `ScoreFlow-App` `export/coach-standalone`
+- [x] Verify `package.json`, `src/`, `docs/` at repo root; `npm install` / `typecheck` / `build`
+- [x] Five-mode primary nav (sidebar + mobile)
+- [x] Today Hub with resume-live / next-match / today’s practice / alerts
+- [x] Team / Prepare / Review mode hubs
+- [x] Preserve `/live-match` and `/rotations` fullscreen routes
+- [x] Keep `/schedule`, `/practice`, `/rosters`, `/players`, `/teams`, `/reports`, `/settings`
+- [x] Update `docs/NAVIGATION.md` + this blueprint
+- [x] Typecheck + build green on feature branch
+- [ ] Draft PR (do not merge until approved)
+
+---
+
+## Explicit non-goals for Phase 1
+
+- Rewriting Live Match scoring rules or Undo
+- Rebuilding Rotation Studio internals
+- Match Summary content depth
+- Tryouts / Portal / AI / video
+- Replacing Teams/Players pages — only re-homing them under Team mode
