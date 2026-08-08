@@ -185,7 +185,7 @@ Phase 1 only ensures Live remains reachable as a primary mode and that Today can
 - [x] Keep `/schedule`, `/practice`, `/rosters`, `/players`, `/teams`, `/reports`, `/settings`
 - [x] Update `docs/NAVIGATION.md` + this blueprint
 - [x] Typecheck + build green on feature branch
-- [ ] Draft PR (do not merge until approved)
+- [x] Draft PR (do not merge until approved)
 
 ---
 
