@@ -24,7 +24,11 @@ import './live-substitutions.css';
 import './rotations.css';
 import './match-summary.css';
 
-registerSW({ immediate: true });
+try {
+  registerSW({ immediate: true });
+} catch {
+  // Tunnel / private demos should still boot if SW registration fails.
+}
 
 const rootElement = document.getElementById('root');
 if (!rootElement) throw new Error('ScoreFlow Coach root element was not found.');

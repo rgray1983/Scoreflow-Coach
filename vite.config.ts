@@ -7,12 +7,7 @@ export default defineConfig({
   server: {
     host: true,
     // Allow phone demos via localtunnel / Cloudflare Tunnel hostnames.
-    allowedHosts: ['.loca.lt', '.trycloudflare.com'],
-    // HTTPS tunnels need WSS HMR on 443 or the client can hang on a blank page.
-    hmr: {
-      protocol: 'wss',
-      clientPort: 443
-    }
+    allowedHosts: ['.loca.lt', '.trycloudflare.com']
   },
   preview: {
     host: true,
