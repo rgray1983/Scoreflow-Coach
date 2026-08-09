@@ -5,16 +5,18 @@ See `docs/AUDIT_2026-08-05.md` for the full status matrix.
 
 ## Active priority order
 
-1. Stabilize the current PR-010 branch
-2. Rebuild Rotation Studio as a formation-sequence creator
-3. Complete remaining PR-010 match lifecycle pieces
-4. Finish match persistence and full state-snapshot Undo
-5. Build Match Summary
-6. Build Reports from permanent match events
-7. Add Tryouts
-8. Finish Settings and administration
-9. Add team-sharing / player-view workflows
+1. Standalone Coach repo import + stabilize (Phase 0)
+2. Redesign IA: five coach modes + Today Hub (Phase 1)
+3. Complete Live Match lifecycle truth (Phase 2 / remaining PR-010)
+4. Match Summary as first Review surface (Phase 3)
+5. Rotation Studio polish as formation-sequence creator (Phase 4)
+6. Practice linked to match pain points (Phase 5)
+7. Settings / branding / defaults (Phase 6)
+8. Reports from permanent match events
+9. Tryouts, Team Portal, advanced analytics (later)
 10. Final PWA polish, offline behavior, accessibility, and release readiness
+
+Canonical screen plan: `docs/REDESIGN_BLUEPRINT.md`.
 
 ## Phase status
 
@@ -22,25 +24,21 @@ See `docs/AUDIT_2026-08-05.md` for the full status matrix.
 
 - PR workflow and repository rules
 - React / TypeScript / Vite / PWA foundation
-- Mobile/iPad-first design system and Coach Hub
+- Mobile/iPad-first design system
 - Organizations, Teams, Seasons
 - Players, Rosters, Team HQ
 - Schedule foundation
 - Practice planner
 - Live Match court, score, radial stat wheel, timeline shell
 - Match Setup UI and drag substitutions (PR-010 partial)
+- Standalone `Scoreflow-Coach` repo import from `export/coach-standalone`
 
-### In progress — Rotation Studio pivot
+### In progress — Phase 1 IA + Today Hub
 
-Replace the experimental ghost-path editor with:
-
-- Rotation Plan + system type
-- Real roster role assignments
-- Per-rotation formation states (Home, Receive, Attack, Serve, Defense, Left, Right)
-- Perspective court with logical coordinates
-- Ball position per formation
-- Preview transitions between saved formations
-- Versioned persistence integrated with team/season context
+- Primary nav collapsed to Today / Team / Prepare / Live / Review
+- Today Hub: resume live, next match, practice lane, alerts
+- Team / Prepare / Review mode hubs; deep routes preserved
+- Live Match + Rotation Studio fullscreen shells unchanged
 
 ### Next — Complete PR-010 match lifecycle
 

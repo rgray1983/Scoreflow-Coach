@@ -34,8 +34,8 @@ const seedWorkspace: WorkspaceData = {
     { id: 'roster-jade', playerId: 'player-jade', teamId: 'team-varsity', seasonId: 'season-2026', jerseyNumber: '21', position: 'MB', status: 'active', captain: false, libero: false, starter: true, notes: '', createdAt: now }
   ],
   scheduleEvents: [
-    { id: 'event-home-match', teamId: 'team-varsity', seasonId: 'season-2026', type: 'match', title: 'Home vs. Camden', date: '2026-08-20', startTime: '18:00', arrivalTime: '16:45', endTime: '', opponent: 'Camden Bulldogs', locationType: 'home', venue: 'Hartsville High School Gym', address: '', court: 'Main Court', travelNotes: '', notes: '', status: 'scheduled', createdAt: now, updatedAt: now },
-    { id: 'event-practice', teamId: 'team-varsity', seasonId: 'season-2026', type: 'practice', title: 'Serve receive practice', date: '2026-08-18', startTime: '15:30', arrivalTime: '15:15', endTime: '17:30', opponent: '', locationType: 'home', venue: 'Hartsville High School Gym', address: '', court: 'Main Court', travelNotes: '', notes: 'Focus on rotations 2 and 5.', status: 'scheduled', createdAt: now, updatedAt: now }
+    { id: 'event-practice', teamId: 'team-varsity', seasonId: 'season-2026', type: 'practice', title: 'Serve receive practice', date: '2026-08-08', startTime: '15:30', arrivalTime: '15:15', endTime: '17:30', opponent: '', locationType: 'home', venue: 'Hartsville High School Gym', address: '', court: 'Main Court', travelNotes: '', notes: 'Focus on rotations 2 and 5.', status: 'scheduled', createdAt: now, updatedAt: now },
+    { id: 'event-home-match', teamId: 'team-varsity', seasonId: 'season-2026', type: 'match', title: 'Home vs. Camden', date: '2026-08-12', startTime: '18:00', arrivalTime: '16:45', endTime: '', opponent: 'Camden Bulldogs', locationType: 'home', venue: 'Hartsville High School Gym', address: '', court: 'Main Court', travelNotes: '', notes: '', status: 'scheduled', createdAt: now, updatedAt: now }
   ],
   matches: [],
   activeOrganizationId: 'org-hartsville', activeTeamId: 'team-varsity', activeSeasonId: 'season-2026'

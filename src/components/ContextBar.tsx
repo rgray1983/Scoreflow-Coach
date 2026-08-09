@@ -21,7 +21,7 @@ export default function ContextBar({ label = 'Working context', showManageLink =
         <ContextControl label="Team" value={workspace.activeTeamId} fallback={workspace.activeTeam ? `${workspace.activeTeam.name} · ${workspace.activeTeam.level}` : 'No team'} options={teams.map((item) => ({ value: item.id, label: `${item.name} · ${item.level}` }))} onChange={workspace.setActiveTeam} disabled={!workspace.activeOrganizationId} />
         <ContextControl label="Season" value={workspace.activeSeasonId} fallback={workspace.activeSeason?.name ?? 'No season'} options={seasons.map((item) => ({ value: item.id, label: item.name }))} onChange={workspace.setActiveSeason} disabled={!workspace.activeTeamId} />
       </div>
-      {showManageLink ? <NavLink className="context-manage-link" to="/teams">Manage</NavLink> : null}
+      {showManageLink ? <NavLink className="context-manage-link" to="/team">Team setup</NavLink> : null}
     </section>
   );
 }
