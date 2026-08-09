@@ -5,7 +5,17 @@ import { VitePWA } from 'vite-plugin-pwa';
 export default defineConfig({
   base: './',
   server: {
+    host: true,
     // Allow phone demos via localtunnel / Cloudflare Tunnel hostnames.
+    allowedHosts: ['.loca.lt', '.trycloudflare.com'],
+    // HTTPS tunnels need WSS HMR on 443 or the client can hang on a blank page.
+    hmr: {
+      protocol: 'wss',
+      clientPort: 443
+    }
+  },
+  preview: {
+    host: true,
     allowedHosts: ['.loca.lt', '.trycloudflare.com']
   },
   plugins: [
