@@ -18,6 +18,7 @@ import {
   easeInOutCubic,
   ensureFormationSequence,
   formationByType,
+  isFrontRowZone,
   logicalToScreen,
   overlapWarnings,
   planTeachBrief,
@@ -91,6 +92,8 @@ export default function RotationPage() {
   const [draftAssignments, setDraftAssignments] = useState<RotationPlan['roleAssignments']>({});
   const planRef = useRef<RotationPlan | null>(null);
   const previewCancelRef = useRef(false);
+  const storeRef = useRef(store);
+  storeRef.current = store;
 
   useEffect(() => {
     planRef.current = plan;
@@ -103,8 +106,16 @@ export default function RotationPage() {
     }
     const active = contextPlans.find((item) => item.id === store.activePlanId) ?? contextPlans[0] ?? null;
     if (active) {
-      setPlan(ensureFormationSequence(active));
+      const next = ensureFormationSequence(active);
+      setPlan(next);
       setSetupOpen(false);
+      // Persist libero back-row repairs from older templates without forcing a rebuild.
+      if (JSON.stringify(next.rotations) !== JSON.stringify(active.rotations)) {
+        const stamped = { ...next, updatedAt: new Date().toISOString() };
+        const nextStore = upsertPlan(storeRef.current, stamped);
+        setStore(nextStore);
+        writeRotationStore(nextStore);
+      }
     } else {
       setPlan(null);
       setSetupOpen(true);
@@ -219,6 +230,15 @@ export default function RotationPage() {
     setSetupOpen(true);
   }
 
+  function courtEditPlayerId(playerId: string): string {
+    const replacement = formation?.liberoReplacement;
+    // Visible libero token maps to the replaced back-row player's stored coordinates.
+    if (replacement?.active && playerId === replacement.liberoPlayerId) {
+      return replacement.replacedPlayerId;
+    }
+    return playerId;
+  }
+
   function onCourtPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
     if (!dragTarget || !courtRef.current || preview) return;
     const point = pointerToLogical(event.clientX, event.clientY, courtRef.current.getBoundingClientRect());
@@ -251,10 +271,13 @@ export default function RotationPage() {
       return;
     }
     const liberoId = plan.roleAssignments.libero;
+    const storedId = courtEditPlayerId(playerId);
+    let message = 'Libero replacement updated.';
     patchFormation((current) => {
       const active = current.liberoReplacement?.active;
       const replaced = current.liberoReplacement?.replacedPlayerId;
-      if (active && (playerId === liberoId || playerId === replaced)) {
+      if (active && (playerId === liberoId || storedId === replaced || playerId === replaced)) {
+        message = 'Libero off court.';
         return {
           ...current,
           liberoReplacement: current.liberoReplacement
@@ -263,20 +286,25 @@ export default function RotationPage() {
         };
       }
       if (playerId === liberoId) {
-        showFlash('Tap the court player the libero replaces.');
+        message = 'Tap the back-row player the libero replaces.';
+        return current;
+      }
+      const target = current.playerPositions.find((item) => item.playerId === storedId);
+      if (target && isFrontRowZone(target.zone)) {
+        message = 'Libero can only replace a back-row player.';
         return current;
       }
       return {
         ...current,
         liberoReplacement: {
           liberoPlayerId: liberoId,
-          replacedPlayerId: playerId,
+          replacedPlayerId: storedId,
           active: true
         }
       };
     });
     setSelectedId('');
-    showFlash('Libero replacement updated.');
+    showFlash(message);
   }
 
   function setSubstitutionAccepted(index: number, accepted: boolean) {
@@ -290,6 +318,7 @@ export default function RotationPage() {
 
   function resetPlayer(playerId: string) {
     if (!plan) return;
+    const editId = courtEditPlayerId(playerId);
     const template = createRotationPlan({
       organizationId: plan.organizationId,
       teamId: plan.teamId,
@@ -299,9 +328,9 @@ export default function RotationPage() {
       roleAssignments: plan.roleAssignments
     });
     const templateFormation = formationByType(template, rotationNumber, formationType);
-    const point = templateFormation?.playerPositions.find((item) => item.playerId === playerId)?.point;
+    const point = templateFormation?.playerPositions.find((item) => item.playerId === editId)?.point;
     if (!point) return;
-    patchFormation((current) => updatePlayerPoint(current, playerId, point));
+    patchFormation((current) => updatePlayerPoint(current, editId, point));
     setSelectedId('');
   }
 
@@ -553,7 +582,7 @@ export default function RotationPage() {
                       if (preview || teachMode) return;
                       event.currentTarget.setPointerCapture(event.pointerId);
                       setSelectedId(player.id);
-                      setDragTarget({ kind: 'player', playerId: player.id });
+                      setDragTarget({ kind: 'player', playerId: courtEditPlayerId(player.id) });
                     }}
                   >
                     {player.photoUrl ? <img src={player.photoUrl} alt="" /> : null}
@@ -714,7 +743,7 @@ export default function RotationPage() {
 
           {warnings.length > 0 && !teachMode && <p className="rotation-warning">{warnings[0]}</p>}
           {formation?.liberoReplacement?.active && (
-            <p className="rotation-libero-chip">Libero on court · replacing back-row player</p>
+            <p className="rotation-libero-chip">Libero on court · back row only</p>
           )}
 
           <div className="rotation-share-actions">

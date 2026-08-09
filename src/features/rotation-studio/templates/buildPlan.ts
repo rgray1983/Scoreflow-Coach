@@ -11,6 +11,7 @@ import { FORMATION_SEQUENCE, rolesForSystem, systemUsesLibero } from '../types';
 import { fourTwoZones } from './fourTwo';
 import { fiveOneZones } from './fiveOne';
 import { sixTwoZones } from './sixTwo';
+import { pickLiberoReplacementTarget } from '../validation';
 import {
   ballForFormation,
   formationPoint,
@@ -62,7 +63,8 @@ function buildFormation(
 
   const serverRole = roles.find((role) => zoneForRole(zones, role, rotationNumber) === 1) ?? roles[0];
   const liberoId = assignments.libero ?? '';
-  const replaced = playerPositions.find((item) => item.role === 'middle1' || item.role === 'middle2');
+  // Libero may only replace a back-row player (prefer back-row middle).
+  const replaced = pickLiberoReplacementTarget(playerPositions);
 
   return {
     id: makeId(`formation-${type}`),
@@ -72,7 +74,7 @@ function buildFormation(
     ballPosition: ballForFormation(type),
     serverPlayerId: type === 'serve' ? (assignments[serverRole] ?? '') : '',
     liberoReplacement:
-      systemUsesLibero(system) && liberoId && replaced
+      systemUsesLibero(system) && liberoId && replaced?.playerId
         ? {
             liberoPlayerId: liberoId,
             replacedPlayerId: replaced.playerId,

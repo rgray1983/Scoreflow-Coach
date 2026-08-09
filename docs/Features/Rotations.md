@@ -83,8 +83,10 @@ Do **not** show permanent ghost tokens during normal editing.
 ### Libero replacement
 
 - Assign libero in Roles first
-- Radial **Libero In** on a court player sets active replacement (display overlay via `resolveVisiblePositions`)
+- Default receive / defense templates put the libero on the **back-row middle** (never front row)
+- Radial **Libero In** only works on back-row players; front-row taps are rejected
 - **Libero Out** clears the active replacement
+- Dragging the libero token moves the replaced player's stored court point
 - Separate from suggested substitutions
 
 ## Substitutions
