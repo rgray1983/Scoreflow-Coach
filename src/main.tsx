@@ -22,6 +22,7 @@ import './match-setup.css';
 import './app-scrollbars.css';
 import './live-substitutions.css';
 import './rotations.css';
+import './match-summary.css';
 
 registerSW({ immediate: true });
 

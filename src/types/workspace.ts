@@ -68,6 +68,7 @@ export type MatchRecord = {
   sets:MatchSetRecord[];
   events:MatchEventRecord[];
   runtime?:MatchRuntimeSnapshot;
+  coachNotes:string;
   winner:MatchSide | '';
   startedAt:string;
   completedAt:string;

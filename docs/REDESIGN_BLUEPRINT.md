@@ -27,7 +27,7 @@ Unique surfaces that must stay elevated:
 | 0 | Import standalone Coach root onto `Scoreflow-Coach` main; typecheck/build green | Done |
 | 1 | IA + Today Hub + 5-mode nav shell; keep Live Match + Rotation Studio routes | This PR |
 | 2 | Live Match lifecycle truth (sets, undo, serve-aware rotate, libero, persistence) | This PR |
-| 3 | Match Summary as first Review surface | Later |
+| 3 | Match Summary as first Review surface | This PR |
 | 4 | Rotation Studio polish (systems, roles, formations, share/teach) | Later |
 | 5 | Practice linked to match pain points | Later |
 | 6 | Settings / branding / defaults | Later |
@@ -152,11 +152,11 @@ Phase 1 only ensures Live remains reachable as a primary mode and that Today can
 
 | Surface | Purpose | Timing |
 |---|---|---|
-| Match Summary | Final score, sets, key stats, timeline, coach notes | Phase 3 |
+| Match Summary | Final score, sets, key stats, timeline, coach notes | Phase 3 (this PR) |
 | Reports | Season / player / rotation reports | After permanent events |
 | Trends | Side-out, serving runs, rotation performance | Later |
 
-**Phase 1:** Review hub with empty/completed-match list from workspace + Reports placeholder. CTA back into Practice / Rotation Studio for “fix focus” (link only; intelligence comes later).
+**Phase 3:** Dedicated Match Summary route reads permanent `MatchRecord` sets/events, surfaces practice focus, and remains the post-match handoff from Live.
 
 ---
 

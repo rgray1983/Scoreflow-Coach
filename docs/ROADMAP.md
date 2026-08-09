@@ -33,7 +33,14 @@ Canonical screen plan: `docs/REDESIGN_BLUEPRINT.md`.
 - Match Setup UI and drag substitutions (PR-010 partial)
 - Standalone `Scoreflow-Coach` repo import from `export/coach-standalone`
 
-### In progress — Phase 2 Live Match lifecycle
+### In progress — Phase 3 Match Summary
+
+- `/review/match/:matchId` summary from permanent sets/events
+- Player key stats + practice focus chips + coach notes
+- Live Match completion routes into Summary
+- Review hub lists open Summary (reopen remains on the summary)
+
+### Done — Phase 2 Live Match lifecycle
 
 - Set completion rules + Set Complete overlay
 - Next-set transition + deciding set target
@@ -50,7 +57,7 @@ Canonical screen plan: `docs/REDESIGN_BLUEPRINT.md`.
 - Team / Prepare / Review mode hubs; deep routes preserved
 - Live Match + Rotation Studio fullscreen shells unchanged
 
-### Next — Match Summary (Phase 3)
+### Next — Rotation Studio polish (Phase 4)
 
 - Real set and match completion rules
 - Set Complete overlay and next-set transition
