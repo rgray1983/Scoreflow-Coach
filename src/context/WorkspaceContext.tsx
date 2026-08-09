@@ -71,7 +71,8 @@ function readWorkspace(): WorkspaceData {
       matches: (parsed.matches ?? []).map((match) => ({
         ...match,
         events: match.events ?? [],
-        sets: match.sets ?? []
+        sets: match.sets ?? [],
+        coachNotes: match.coachNotes ?? ''
       }))
     };
   } catch { return seedWorkspace; }
@@ -96,7 +97,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       addScheduleEvent: (input) => { const stamp = new Date().toISOString(); const item: ScheduleEvent = { ...input, id: makeId('event'), createdAt: stamp, updatedAt: stamp }; setWorkspace((c) => ({ ...c, scheduleEvents: [...c.scheduleEvents, item] })); return item.id; },
       updateScheduleEvent: (id, input) => setWorkspace((c) => ({ ...c, scheduleEvents: c.scheduleEvents.map((x) => x.id === id ? { ...x, ...input, updatedAt: new Date().toISOString() } : x) })),
       deleteScheduleEvent: (id) => setWorkspace((c) => ({ ...c, scheduleEvents: c.scheduleEvents.filter((x) => x.id !== id) })),
-      addMatch: (input) => { const stamp=new Date().toISOString(); const item:MatchRecord={...input,id:makeId('match'),status:'setup',sets:[],events:[],winner:'',startedAt:'',completedAt:'',updatedAt:stamp}; setWorkspace((c)=>({...c,matches:[...c.matches,item]})); return item.id; },
+      addMatch: (input) => { const stamp=new Date().toISOString(); const item:MatchRecord={...input,id:makeId('match'),status:'setup',sets:[],events:[],coachNotes:'',winner:'',startedAt:'',completedAt:'',updatedAt:stamp}; setWorkspace((c)=>({...c,matches:[...c.matches,item]})); return item.id; },
       updateMatch: (id,input) => setWorkspace((c)=>({...c,matches:c.matches.map((match)=>match.id===id?{...match,...input,updatedAt:new Date().toISOString()}:match)})),
       setActiveOrganization: (id) => { const nextTeam = workspace.teams.find((x) => x.organizationId === id && !x.archived); const nextSeason = nextTeam ? workspace.seasons.find((x) => x.teamId === nextTeam.id && !x.archived) : undefined; setWorkspace((c) => ({ ...c, activeOrganizationId: id, activeTeamId: nextTeam?.id ?? '', activeSeasonId: nextSeason?.id ?? '' })); },
       setActiveTeam: (id) => { const team = workspace.teams.find((x) => x.id === id); const nextSeason = workspace.seasons.find((x) => x.teamId === id && !x.archived); setWorkspace((c) => ({ ...c, activeOrganizationId: team?.organizationId ?? c.activeOrganizationId, activeTeamId: id, activeSeasonId: nextSeason?.id ?? '' })); },

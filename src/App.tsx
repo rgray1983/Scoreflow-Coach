@@ -12,6 +12,7 @@ import TodayPage from './pages/TodayPage';
 import TeamModePage from './pages/TeamModePage';
 import PreparePage from './pages/PreparePage';
 import ReviewPage from './pages/ReviewPage';
+import MatchSummaryPage from './pages/MatchSummaryPage';
 
 function PlaceholderPage({ title, summary }: { title: string; summary: string }) {
   return (
@@ -99,6 +100,7 @@ function App() {
             <Route path="/team" element={<TeamModePage />} />
             <Route path="/prepare" element={<PreparePage />} />
             <Route path="/review" element={<ReviewPage />} />
+            <Route path="/review/match/:matchId" element={<MatchSummaryPage />} />
             <Route path="/schedule" element={<SchedulePage />} />
             <Route path="/practice" element={<PracticePage />} />
             <Route path="/rosters" element={<RosterPage />} />

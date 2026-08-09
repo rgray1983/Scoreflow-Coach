@@ -48,7 +48,7 @@ export const coachModes: readonly CoachMode[] = [
     label: 'Review',
     icon: '▥',
     title: 'Review',
-    match: (pathname) => ['/review', '/reports'].includes(pathname)
+    match: (pathname) => pathname === '/review' || pathname.startsWith('/review/') || pathname === '/reports'
   }
 ] as const;
 
@@ -57,6 +57,7 @@ export function resolveCoachMode(pathname: string): CoachMode {
 }
 
 export function pageTitleForPath(pathname: string): string {
+  if (pathname.startsWith('/review/match/')) return 'Match Summary';
   const deepTitles: Record<string, string> = {
     '/rosters': 'Roster',
     '/players': 'Players',
@@ -66,7 +67,8 @@ export function pageTitleForPath(pathname: string): string {
     '/practice': 'Practice',
     '/rotations': 'Rotation Studio',
     '/reports': 'Reports',
-    '/live-match': 'Live Match'
+    '/live-match': 'Live Match',
+    '/review': 'Review'
   };
   return deepTitles[pathname] ?? resolveCoachMode(pathname).title;
 }

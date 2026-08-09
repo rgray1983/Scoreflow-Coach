@@ -19,6 +19,7 @@ Primary coach modes (sidebar + mobile):
 | Schedule | `/schedule` | Prepare |
 | Practice | `/practice` | Prepare |
 | Rotation Studio | `/rotations` | Prepare (fullscreen shell) |
+| Match Summary | `/review/match/:matchId` | Review |
 | Reports | `/reports` | Review |
 
 ## Fullscreen shells

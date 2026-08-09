@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import ContextBar from '../components/ContextBar';
 import { useWorkspace } from '../context/WorkspaceContext';
+import { setScoreline } from '../features/match-summary';
 import { formatDate } from '../lib/dateFormat';
 
 export default function ReviewPage() {
@@ -8,10 +9,13 @@ export default function ReviewPage() {
   const completed = matches
     .filter((match) => match.teamId === activeTeam?.id && match.seasonId === activeSeason?.id && match.status === 'completed')
     .sort((a, b) => (b.completedAt || b.updatedAt).localeCompare(a.completedAt || a.updatedAt));
+  const live = matches.filter((match) => match.teamId === activeTeam?.id && match.seasonId === activeSeason?.id && match.status === 'live');
   const recentScheduled = scheduleEvents
     .filter((event) => event.teamId === activeTeam?.id && event.seasonId === activeSeason?.id && event.type === 'match' && event.status === 'completed')
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, 5);
+  const latest = completed[0];
+  const latestScore = latest ? setScoreline(latest) : null;
 
   return (
     <div className="mode-hub">
@@ -21,17 +25,23 @@ export default function ReviewPage() {
           <p className="eyebrow">Review mode</p>
           <h2>After the whistle.</h2>
           <p className="hero-summary">
-            Completed matches now persist sets and permanent events from Live Match. Full Match Summary polish is Phase 3 — reopen here to correct a result.
+            {latest
+              ? `Latest: vs ${latest.opponent || 'Opponent'} · ${latestScore?.home}–${latestScore?.away}. Open Match Summary for sets, stats, timeline, and practice focus.`
+              : 'Match Summary is the first Review surface — final score, sets, key stats, timeline, and notes from permanent Live Match events.'}
           </p>
           <div className="hero-actions">
-            <NavLink className="button button-primary" to="/live-match">Open Live</NavLink>
+            {latest ? (
+              <NavLink className="button button-primary" to={`/review/match/${latest.id}`}>Open latest summary</NavLink>
+            ) : (
+              <NavLink className="button button-primary" to="/live-match">Play a match</NavLink>
+            )}
             <NavLink className="button button-quiet" to="/practice">Practice focus</NavLink>
           </div>
         </div>
         <div className="mode-metric-strip" aria-label="Review snapshot">
           <div><span>Completed</span><strong>{completed.length}</strong></div>
           <div><span>Scheduled done</span><strong>{recentScheduled.length}</strong></div>
-          <div><span>Live records</span><strong>{matches.filter((match) => match.status === 'live').length}</strong></div>
+          <div><span>Live</span><strong>{live.length}</strong></div>
           <div><span>Events</span><strong>{completed.reduce((sum, match) => sum + (match.events?.length ?? 0), 0)}</strong></div>
         </div>
       </section>
@@ -51,26 +61,25 @@ export default function ReviewPage() {
                 <span>○</span>
                 <div>
                   <strong>No completed matches yet</strong>
-                  <small>Complete a Live Match to save sets and timeline events here.</small>
+                  <small>Finish Live Match to open the first Match Summary.</small>
                 </div>
               </div>
             )}
             {completed.map((match) => {
-              const homeSets = match.sets.filter((set) => set.winner === 'home').length;
-              const awaySets = match.sets.filter((set) => set.winner === 'away').length;
+              const score = setScoreline(match);
               return (
-                <NavLink className="practice-row" key={match.id} to={`/live-match?reopen=${match.id}`}>
+                <NavLink className="practice-row" key={match.id} to={`/review/match/${match.id}`}>
                   <span>M</span>
                   <div>
                     <strong>vs {match.opponent || 'Opponent'}</strong>
                     <small>
-                      {homeSets}–{awaySets}
+                      {score.home}–{score.away}
                       {match.winner ? ` · ${match.winner} win` : ''}
                       {match.events?.length ? ` · ${match.events.length} events` : ''}
                       {match.completedAt ? ` · ${formatDate(match.completedAt.slice(0, 10))}` : ''}
                     </small>
                   </div>
-                  <em>Reopen</em>
+                  <em>Summary</em>
                 </NavLink>
               );
             })}
@@ -98,7 +107,7 @@ export default function ReviewPage() {
               <span className="mode-destination-icon" aria-hidden="true">◇</span>
               <span>
                 <strong>Practice planner</strong>
-                <small>Carry match notes into the next timed plan</small>
+                <small>Carry summary focus chips into the next timed plan</small>
               </span>
               <span className="arrow" aria-hidden="true">›</span>
             </NavLink>
@@ -114,7 +123,7 @@ export default function ReviewPage() {
               <span className="mode-destination-icon" aria-hidden="true">▥</span>
               <span>
                 <strong>Reports</strong>
-                <small>Season and player reports once events are permanent</small>
+                <small>Season reports come later — summary is the match truth now</small>
               </span>
               <span className="arrow" aria-hidden="true">›</span>
             </NavLink>

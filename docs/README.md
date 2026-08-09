@@ -13,6 +13,7 @@ If yes, update the relevant documentation before implementation so the feature d
 ## Sections
 
 - `REDESIGN_BLUEPRINT.md` — five-mode IA and screen-by-screen redesign plan
+- `Features/Match Summary.md` — post-match Review surface
 - `Vision/` — product direction, milestones, and future ideas
 - `Architecture/` — data model, Firebase, routing, authentication, and system boundaries
 - `UI/` — design system and shared component rules

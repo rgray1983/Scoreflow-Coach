@@ -535,7 +535,7 @@ export default function LiveMatchPage() {
       });
     }
     clearLocalLiveState();
-    navigate('/review');
+    navigate(`/review/match/${match.matchId}`);
   }
 
   function movePlayer(event: ReactPointerEvent<HTMLDivElement>) {
@@ -843,7 +843,7 @@ export default function LiveMatchPage() {
                 </li>
               ))}
             </ul>
-            <button className="button button-primary" onClick={finishMatchToWorkspace} type="button">Save & open Review</button>
+            <button className="button button-primary" onClick={finishMatchToWorkspace} type="button">Save & open Summary</button>
             <button className="button button-quiet" onClick={() => { setMatch((current) => ({ ...current, phase: 'playing', completed: false, winner: '' })); }} type="button">
               Keep editing
             </button>
