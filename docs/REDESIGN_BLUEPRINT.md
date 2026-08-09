@@ -196,3 +196,19 @@ Phase 1 only ensures Live remains reachable as a primary mode and that Today can
 - Match Summary content depth
 - Tryouts / Portal / AI / video
 - Replacing Teams/Players pages — only re-homing them under Team mode
+
+---
+
+## Phase 4 implementation checklist
+
+- [x] Systems + roster role assignment polish (4–2 / 5–1 / 6–2 / custom)
+- [x] Formation tabs with short labels; Prev/Next; R1–R6 stepper
+- [x] Eased Preview Transition + Play Sequence + Stop
+- [x] Real Libero In/Out (display overlay; separate from suggested subs)
+- [x] Accept / Dismiss suggested substitutions
+- [x] Teach mode + copyable teach brief; Export / print
+- [x] Perspective court polish (depth fade, libero token, mobile actions)
+- [x] Exit returns to Prepare hub
+- [x] Docs: Rotations feature, ROADMAP, blueprint, PR note
+- [x] Typecheck + build green on feature branch
+- [x] Draft PR (do not merge until approved)
