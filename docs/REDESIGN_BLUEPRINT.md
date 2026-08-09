@@ -26,7 +26,7 @@ Unique surfaces that must stay elevated:
 |---|---|---|
 | 0 | Import standalone Coach root onto `Scoreflow-Coach` main; typecheck/build green | Done |
 | 1 | IA + Today Hub + 5-mode nav shell; keep Live Match + Rotation Studio routes | This PR |
-| 2 | Live Match lifecycle truth (sets, undo, serve-aware rotate, libero, persistence) | Next |
+| 2 | Live Match lifecycle truth (sets, undo, serve-aware rotate, libero, persistence) | This PR |
 | 3 | Match Summary as first Review surface | Later |
 | 4 | Rotation Studio polish (systems, roles, formations, share/teach) | Later |
 | 5 | Practice linked to match pain points | Later |

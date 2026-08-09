@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Bring independent scoreboard control, two-touch stat entry, current rotation, substitutions, timeouts, and the event timeline into one reliable courtside workflow.
+Bring independent scoreboard control, two-touch stat entry, current rotation, substitutions, libero replacements, timeouts, and the event timeline into one reliable courtside workflow.
 
 ## Match Mode
 
@@ -11,8 +11,7 @@ Live Match is a fullscreen execution mode rather than a normal management page.
 - Sidebar, app header, and mobile navigation disappear
 - A small Home control remains available in the upper-left corner
 - Leaving Match Mode requires a deliberate Resume, Save & Exit, or Reset choice
-- A browser fullscreen control is available when supported
-- The score, court, and timeline persist locally through refreshes and accidental exits
+- The score, court, timeline, sets, and runtime snapshot persist locally and on the workspace `MatchRecord`
 
 ## Court-first interaction
 
@@ -20,57 +19,36 @@ The active players are the stat interface.
 
 - Tap the player where they are positioned on the court
 - Tap the stat result
-- The court rotates visually when the team rotates
+- The court rotates visually when the team rotates (manual or side-out)
 - Bench players remain visible for substitutions
-- Player location should support muscle memory during a match
-
-The coach should never need to search a long player list while a match is active.
+- Libero replacement is a separate workflow from normal substitutions
 
 ## Independent scoring and statistics
 
 Score controls and statistics intentionally remain separate.
 
-A recorded block, dig, attack, or serve does not automatically change the score. The scorer records the official point with the persistent Home and Away score controls after the whistle. This avoids incorrect assumptions about referee decisions, faults, overturned calls, and block touches that do not end the rally.
+A recorded block, dig, attack, or serve does not automatically change the score. The scorer records the official point with the persistent Home and Away score controls after the whistle.
 
-Both score changes and stat entries still appear in the shared timeline.
+## Lifecycle (Phase 2)
+
+- Configurable set targets, win-by-two, best-of-3 / best-of-5
+- Set Complete overlay when a set is won
+- Next-set transition with alternating first serve and deciding-set target
+- Match Complete overlay with set list
+- Persistent `MatchSet` records + permanent timeline events on `MatchRecord`
+- Full state-snapshot Undo (score, serve, rotate, sub, libero, timeout, stat, set)
+- Serve-aware rotation on home side-out (serve pill remains manually tappable)
+- Schedule event marked completed when the match is saved complete
+- Reopen completed matches from Match Setup or Review (`/live-match?reopen=<id>`)
 
 ## Two-touch foundation
 
-Initial actions include:
-
-- Kill
-- Attack error
-- Ace
-- Serve error
-- Dig
-- Block touch
-- Solo block
-- Assist
-- Pass ratings 0–3
-
-Advanced contact sequences, zones, assisted blocks, and linked actions remain future extensions of the same event model.
-
-## iPad direction
-
-- Full court and stat console visible together
-- Compact persistent scoreboard
-- Touch-first player selection
-- Fast stat action grid
-- Rotation, substitution, timeout, undo, and timeline controls
-- Landscape is the primary match orientation
-
-## Phone direction
-
-- Persistent compact score strip
-- Court remains the primary player selector
-- Stat controls stack below the court in portrait
-- Landscape retains the side-by-side match workspace where space permits
+Initial actions include Kill, Attack error, Ace, Serve error, Dig, Block touch, Solo block, Assist, Pass 0–3.
 
 ## Data principles
 
 - Start from the active team, season, and scheduled match when available
-- Save every important action locally first
-- Record timeline events with unique IDs and timestamps
+- Save every important action locally first (`scoreflow-live-match-v4`) and sync runtime to workspace
+- Record timeline events with unique IDs and ISO timestamps
 - Keep official scoring independent from statistical events
-- Preserve the current score, rotation, court, bench, and timeline
 - Continue operating without internet
