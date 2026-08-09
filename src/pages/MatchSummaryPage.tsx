@@ -36,18 +36,19 @@ export default function MatchSummaryPage() {
     return <Navigate replace to="/review" />;
   }
 
+  const summaryMatch = match;
   const teamName = workspace.activeTeam?.name ?? 'Home';
-  const score = setScoreline(match);
-  const playerStats = buildPlayerStats(match.events ?? [], workspace.players, jerseyByPlayerId);
-  const totals = buildMatchTotals(match.events ?? [], match.sets ?? []);
+  const score = setScoreline(summaryMatch);
+  const playerStats = buildPlayerStats(summaryMatch.events ?? [], workspace.players, jerseyByPlayerId);
+  const totals = buildMatchTotals(summaryMatch.events ?? [], summaryMatch.sets ?? []);
   const focuses = buildPracticeFocus(totals, playerStats);
-  const scheduled = workspace.scheduleEvents.find((event) => event.id === match.scheduleEventId);
-  const timeline = [...(match.events ?? [])].slice(0, 40);
-  const winnerLabel = match.winner === 'home' ? teamName : match.winner === 'away' ? match.opponent : 'Result open';
+  const scheduled = workspace.scheduleEvents.find((event) => event.id === summaryMatch.scheduleEventId);
+  const timeline = [...(summaryMatch.events ?? [])].slice(0, 40);
+  const winnerLabel = summaryMatch.winner === 'home' ? teamName : summaryMatch.winner === 'away' ? summaryMatch.opponent : 'Result open';
   const accent = workspace.activeTeam?.primaryColor ?? '#ef3340';
 
   function saveNotes() {
-    workspace.updateMatch(match.id, { coachNotes: notes.trim() });
+    workspace.updateMatch(summaryMatch.id, { coachNotes: notes.trim() });
     setNotesSaved(true);
     window.setTimeout(() => setNotesSaved(false), 1200);
   }
@@ -59,18 +60,18 @@ export default function MatchSummaryPage() {
       <section className="summary-hero panel">
         <div className="summary-hero-copy">
           <div className="status-line">
-            <span className={`live-dot${match.status === 'completed' ? '' : ' is-live'}`} />
-            <span>{match.status === 'completed' ? 'Completed match' : 'Open for correction'}</span>
+            <span className={`live-dot${summaryMatch.status === 'completed' ? '' : ' is-live'}`} />
+            <span>{summaryMatch.status === 'completed' ? 'Completed match' : 'Open for correction'}</span>
           </div>
           <p className="eyebrow">{workspace.activeSeason?.name ?? 'Season'}</p>
-          <h2>{teamName} vs {match.opponent || 'Opponent'}</h2>
+          <h2>{teamName} vs {summaryMatch.opponent || 'Opponent'}</h2>
           <p className="hero-summary">
-            {winnerLabel}{match.winner ? ' wins' : ''} · {score.home}–{score.away} sets
-            {scheduled ? ` · ${formatDate(scheduled.date)}${scheduled.startTime ? ` · ${formatTime(scheduled.startTime)}` : ''}` : match.completedAt ? ` · ${formatDate(match.completedAt.slice(0, 10))}` : ''}
+            {winnerLabel}{summaryMatch.winner ? ' wins' : ''} · {score.home}–{score.away} sets
+            {scheduled ? ` · ${formatDate(scheduled.date)}${scheduled.startTime ? ` · ${formatTime(scheduled.startTime)}` : ''}` : summaryMatch.completedAt ? ` · ${formatDate(summaryMatch.completedAt.slice(0, 10))}` : ''}
             {scheduled?.venue ? ` · ${scheduled.venue}` : ''}
           </p>
           <div className="hero-actions">
-            <NavLink className="button button-primary" to={`/live-match?reopen=${match.id}`}>Reopen match</NavLink>
+            <NavLink className="button button-primary" to={`/live-match?reopen=${summaryMatch.id}`}>Reopen match</NavLink>
             <NavLink className="button button-quiet" to="/practice">Send to practice</NavLink>
             <NavLink className="button button-quiet" to="/review">Back to Review</NavLink>
           </div>
@@ -84,22 +85,22 @@ export default function MatchSummaryPage() {
             </div>
             <span>sets</span>
             <div>
-              <small>{match.opponent || 'Away'}</small>
+              <small>{summaryMatch.opponent || 'Away'}</small>
               <strong>{score.away}</strong>
             </div>
           </div>
           <div className="summary-set-pills">
-            {(match.sets ?? []).map((set) => (
+            {(summaryMatch.sets ?? []).map((set) => (
               <span key={set.number} className={set.winner === 'home' ? 'is-home' : set.winner === 'away' ? 'is-away' : ''}>
                 S{set.number} {set.homeScore}–{set.awayScore}
               </span>
             ))}
-            {(match.sets ?? []).length === 0 && <span>No set records</span>}
+            {(summaryMatch.sets ?? []).length === 0 && <span>No set records</span>}
           </div>
           <div className="match-meta">
-            <span>{match.format === 'best-of-5' ? 'Best of 5' : 'Best of 3'}</span>
-            <strong>{match.locationType}</strong>
-            <span>{(match.events ?? []).length} events</span>
+            <span>{summaryMatch.format === 'best-of-5' ? 'Best of 5' : 'Best of 3'}</span>
+            <strong>{summaryMatch.locationType}</strong>
+            <span>{(summaryMatch.events ?? []).length} events</span>
           </div>
         </aside>
       </section>

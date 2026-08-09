@@ -21,6 +21,7 @@
 | Schedule | `/schedule` | Prepare |
 | Practice | `/practice` | Prepare |
 | Rotation Studio | `/rotations` | Prepare |
+| Match Summary | `/review/match/:matchId` | Review |
 | Reports | `/reports` | Review |
 
 Canonical IA: `docs/REDESIGN_BLUEPRINT.md` and `docs/NAVIGATION.md`.
