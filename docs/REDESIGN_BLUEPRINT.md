@@ -31,6 +31,7 @@ Unique surfaces that must stay elevated:
 | 4 | Rotation Studio polish (systems, roles, formations, share/teach) | This PR |
 | 5 | Practice linked to match pain points | This PR |
 | 6 | Settings / branding / defaults | This PR |
+| 7 | Reports from permanent match events | This PR |
 | Later | Tryouts, Team Portal, advanced analytics / AI / video | Deferred |
 
 ---
@@ -154,10 +155,12 @@ Phase 1 only ensures Live remains reachable as a primary mode and that Today can
 | Surface | Purpose | Timing |
 |---|---|---|
 | Match Summary | Final score, sets, key stats, timeline, coach notes | Phase 3 (this PR) |
-| Reports | Season / player / rotation reports | After permanent events |
+| Reports | Season record, leaders, player sheet from permanent events | Phase 7 |
 | Trends | Side-out, serving runs, rotation performance | Later |
 
 **Phase 3:** Dedicated Match Summary route reads permanent `MatchRecord` sets/events, surfaces practice focus, and remains the post-match handoff from Live.
+
+**Phase 7:** `/reports` season rollup reuses Match Summary aggregators — no shadow reporting database.
 
 ---
 
@@ -239,5 +242,18 @@ Phase 1 only ensures Live remains reachable as a primary mode and that Today can
 - [x] Match Setup + Rotation Studio consume defaults
 - [x] Shell footer + Team hub entry
 - [x] Docs: Settings feature, ROADMAP, blueprint, PR note
+- [x] Typecheck + build green on feature branch
+- [x] Draft PR (do not merge until approved)
+
+---
+
+## Phase 7 implementation checklist
+
+- [x] `src/features/reports/` season rollup + copyable brief
+- [x] `/reports` page replaces placeholder
+- [x] Season record, team totals, match log → Match Summary
+- [x] Touch leaders + player season stat sheet
+- [x] Review hub + Match Summary entry points
+- [x] Docs: Reports feature, ROADMAP, blueprint, PR note
 - [x] Typecheck + build green on feature branch
 - [x] Draft PR (do not merge until approved)

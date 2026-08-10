@@ -24,6 +24,7 @@ import './live-substitutions.css';
 import './rotations.css';
 import './match-summary.css';
 import './settings.css';
+import './reports.css';
 
 try {
   registerSW({ immediate: true });

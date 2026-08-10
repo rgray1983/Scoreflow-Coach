@@ -32,5 +32,8 @@ Focus chips and “Send to practice” open `/practice?fromMatch=<id>&focus=<opt
 ## Later
 
 - Shareable result card / PDF
-- Season rollups and opponent comparisons (Reports)
 - Stronger rotation / side-out analytics
+
+## Season rollup (Phase 7)
+
+`/reports` aggregates the same permanent events across completed matches for the active team/season (record, leaders, player sheet, copyable brief).

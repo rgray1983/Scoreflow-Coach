@@ -12,21 +12,10 @@ import RotationPage from './pages/RotationPage';
 import TodayPage from './pages/TodayPage';
 import TeamModePage from './pages/TeamModePage';
 import PreparePage from './pages/PreparePage';
+import ReportsPage from './pages/ReportsPage';
 import ReviewPage from './pages/ReviewPage';
 import MatchSummaryPage from './pages/MatchSummaryPage';
 import SettingsPage from './pages/SettingsPage';
-
-function PlaceholderPage({ title, summary }: { title: string; summary: string }) {
-  return (
-    <section className="placeholder-view panel">
-      <span className="placeholder-icon" aria-hidden="true">▥</span>
-      <p className="eyebrow">ScoreFlow Coach</p>
-      <h2>{title}</h2>
-      <p>{summary}</p>
-      <NavLink className="button button-primary" to="/">Back to Today</NavLink>
-    </section>
-  );
-}
 
 function App() {
   const workspace = useWorkspace();
@@ -122,10 +111,7 @@ function App() {
             <Route path="/teams" element={<TeamsPage />} />
             <Route path="/live-match" element={<LiveMatchPage />} />
             <Route path="/rotations" element={<RotationPage />} />
-            <Route
-              path="/reports"
-              element={<PlaceholderPage title="Reports" summary="Reports will read permanent match events once Live Match lifecycle persistence lands. Use Review for the coaching loop until then." />}
-            />
+            <Route path="/reports" element={<ReportsPage />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="*" element={<Navigate replace to="/" />} />
           </Routes>
