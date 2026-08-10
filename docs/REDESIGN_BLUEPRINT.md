@@ -337,3 +337,16 @@ Phase 1 only ensures Live remains reachable as a primary mode and that Today can
 - [x] Docs: Exports feature, Reports, ROADMAP, blueprint, PR note
 - [x] Typecheck + build green on feature branch
 - [x] Draft PR (do not merge until approved)
+
+---
+
+## Phase 13 implementation checklist
+
+- [x] `src/features/live-match/handoff.ts` zone seeding + snap helpers
+- [x] Match Setup rotation plan picker + readiness gate
+- [x] `/live-match?plan=` + Rotation Studio **Use in Match**
+- [x] Persist plan ids on MatchRecord / live state
+- [x] Live chrome plan label + Snap recv
+- [x] Docs: Rotations, Live Match, ROADMAP, blueprint, PR note
+- [x] Typecheck + build green on feature branch
+- [x] Draft PR (do not merge until approved)
