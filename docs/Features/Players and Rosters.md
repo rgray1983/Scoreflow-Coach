@@ -19,6 +19,14 @@ A roster membership connects a player to a team and season and stores season-spe
 
 Premium player cards may include headshot, team branding, jersey number, position, season stats, recent performance, achievements, and shareable social graphics.
 
+### Shareable cards (Phase 16)
+
+- Roster / Team HQ focus panel draws a canvas player card (`src/features/exports/playerCard.ts`)
+- Team accent, jersey, roles, class year, height / hand, season K/A/D/B/Ast/Attack%
+- Optional `photoUrl` when present; otherwise a monogram placeholder
+- **Save image** uses the native share sheet when available (same pattern as season / match cards)
+- Season numbers come from completed Live Match events via `buildSeasonReport` (no seeded demo stats on Roster)
+
 ## Design rules
 
 - Do not duplicate the full player profile for each season.

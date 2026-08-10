@@ -39,7 +39,8 @@ Unique surfaces that must stay elevated:
 | 12 | Exports & opponent comparisons + shareable report image | Done |
 | 13 | Rotation → Live Match handoff | Done |
 | 14 | Event availability & attendance | Done |
-| 15 | Match result cards | This PR |
+| 15 | Match result cards | Done |
+| 16 | Shareable player cards | This PR |
 | Later | Hosted parent login, heat maps / AI / video, public QR, cloud sync | Deferred |
 
 ---
@@ -372,5 +373,16 @@ Phase 1 only ensures Live remains reachable as a primary mode and that Today can
 - [x] `src/features/exports/matchCard.ts` canvas result card + share
 - [x] Match Summary preview + Save image + Copy result
 - [x] Docs: Match Summary, Exports, ROADMAP, blueprint, PR note
+- [x] Typecheck + build green on feature branch
+- [x] Draft PR (do not merge until approved)
+
+---
+
+## Phase 16 implementation checklist
+
+- [x] `src/features/exports/playerCard.ts` canvas player card + share
+- [x] Roster focus preview + Save image
+- [x] Roster season stats from completed match events
+- [x] Docs: Players and Rosters, Exports, ROADMAP, blueprint, PR note
 - [x] Typecheck + build green on feature branch
 - [x] Draft PR (do not merge until approved)

@@ -45,3 +45,9 @@ Give coaches a local way to take season Reports off-device (CSV + shareable imag
 - Lists the active season roster (court + bench) with per-player K/A/D/B; canvas height grows with roster size
 - Same Save image / share-sheet pattern as the season report card
 - Copyable one-line result text for Messages / group chat
+
+## Player cards (Phase 16)
+
+- Per-player canvas graphic from Roster / Team HQ (`src/features/exports/playerCard.ts`)
+- Team branding + season stats from completed matches
+- Same Save image / share-sheet pattern as season and match cards
