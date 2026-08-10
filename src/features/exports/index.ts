@@ -32,3 +32,11 @@ export {
   MATCH_CARD_HEIGHT
 } from './matchCard';
 export type { MatchResultCardInput } from './matchCard';
+export {
+  drawPlayerCard,
+  savePlayerCard,
+  loadPlayerPhoto,
+  PLAYER_CARD_WIDTH,
+  PLAYER_CARD_HEIGHT
+} from './playerCard';
+export type { PlayerCardInput, PlayerCardStats } from './playerCard';

@@ -21,8 +21,9 @@ See `docs/AUDIT_2026-08-05.md` for the full status matrix.
 14. Rotation → Live Match handoff (Phase 13)
 15. Event availability & attendance (Phase 14)
 16. Match result cards (Phase 15)
-17. Advanced analytics / AI / video (later)
-18. Cloud offline sync engine (later)
+17. Shareable player cards (Phase 16)
+18. Advanced analytics / AI / video (later)
+19. Cloud offline sync engine (later)
 
 Canonical screen plan: `docs/REDESIGN_BLUEPRINT.md`.
 
@@ -142,10 +143,17 @@ Canonical screen plan: `docs/REDESIGN_BLUEPRINT.md`.
 - Practice attendance roll call (present / late / absent / excused)
 - Seed attendance from RSVP; Today Hub short-bench / missing RSVP alerts
 
-### Next — Match result cards (Phase 15)
+### Done — Phase 15 Match result cards
 
 - Shareable match result image from Match Summary
+- Full active roster on the card (not a top-touches cap)
 - Copyable one-line result for group chat
+- Save image / share sheet (mobile-first, no print)
+
+### Next — Shareable player cards (Phase 16)
+
+- ESPN-style player card graphic from Roster / Team HQ
+- Season stats from completed match events
 - Save image / share sheet (mobile-first, no print)
 
 ### Later

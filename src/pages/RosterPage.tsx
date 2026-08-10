@@ -2,18 +2,21 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerE
 import ContextBar from '../components/ContextBar';
 import SlideOver from '../components/SlideOver';
 import { useWorkspace } from '../context/WorkspaceContext';
+import {
+  drawPlayerCard,
+  loadPlayerPhoto,
+  PLAYER_CARD_HEIGHT,
+  PLAYER_CARD_WIDTH,
+  savePlayerCard,
+  type PlayerCardInput
+} from '../features/exports';
+import { buildSeasonReport, filterSeasonMatches, formatPct } from '../features/reports';
 import type { Player, PlayerStatus, RosterMembership, RosterMembershipInput } from '../types/workspace';
 
 type RosterView = 'players' | 'lineup' | 'stats';
 type RosterRow = { player: Player; membership: RosterMembership };
 type DropZone = 'starters' | 'libero' | 'bench';
-type Performance = { kills: number; aces: number; digs: number; blocks: number; assists: number; hitting: string };
-
-const seededPerformance: Record<string, Performance> = {
-  'player-ava': { kills: 128, aces: 31, digs: 94, blocks: 18, assists: 7, hitting: '.284' },
-  'player-mia': { kills: 22, aces: 26, digs: 61, blocks: 8, assists: 286, hitting: '.211' },
-  'player-zoe': { kills: 4, aces: 18, digs: 203, blocks: 1, assists: 21, hitting: '.118' }
-};
+type Performance = { kills: number; aces: number; digs: number; blocks: number; assists: number; hitting: string; matchesPlayed: number };
 
 export default function RosterPage() {
   const workspace = useWorkspace();
@@ -28,6 +31,37 @@ export default function RosterPage() {
     .filter((row): row is RosterRow => Boolean(row.player && !row.player.archived))
     .sort((a, b) => Number(a.membership.jerseyNumber || 999) - Number(b.membership.jerseyNumber || 999)),
   [workspace.rosterMemberships, workspace.players, workspace.activeTeamId, workspace.activeSeasonId]);
+
+  const jerseyByPlayerId = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const row of rows) map[row.player.id] = row.membership.jerseyNumber || '—';
+    return map;
+  }, [rows]);
+
+  const seasonReport = useMemo(() => {
+    const matches = filterSeasonMatches(workspace.matches, workspace.activeTeamId, workspace.activeSeasonId);
+    return buildSeasonReport(matches, workspace.players, jerseyByPlayerId, workspace.scheduleEvents);
+  }, [workspace.matches, workspace.players, workspace.scheduleEvents, workspace.activeTeamId, workspace.activeSeasonId, jerseyByPlayerId]);
+
+  const performanceById = useMemo(() => {
+    const map: Record<string, Performance> = {};
+    for (const row of seasonReport.players) {
+      map[row.playerId] = {
+        kills: row.kills,
+        aces: row.aces,
+        digs: row.digs,
+        blocks: row.soloBlocks + row.blockTouches,
+        assists: row.assists,
+        hitting: formatPct(row.attackPct),
+        matchesPlayed: row.matchesPlayed
+      };
+    }
+    return map;
+  }, [seasonReport.players]);
+
+  function performanceFor(playerId: string): Performance {
+    return performanceById[playerId] ?? { kills: 0, aces: 0, digs: 0, blocks: 0, assists: 0, hitting: '—', matchesPlayed: 0 };
+  }
 
   useEffect(() => {
     if (!rows.some((row) => row.player.id === selectedPlayerId)) setSelectedPlayerId(rows[0]?.player.id ?? null);
@@ -49,6 +83,14 @@ export default function RosterPage() {
     .filter((event) => event.teamId === workspace.activeTeamId && event.seasonId === workspace.activeSeasonId && event.type === 'match' && event.date >= todayValue())
     .sort((a, b) => `${a.date}${a.startTime}`.localeCompare(`${b.date}${b.startTime}`))[0];
   const teamStyle = { '--team-primary': workspace.activeTeam?.primaryColor ?? '#ef3340', '--team-secondary': workspace.activeTeam?.secondaryColor ?? '#5d9df5' } as CSSProperties;
+
+  const cardContext = {
+    teamName: workspace.activeTeam?.name ?? 'Team',
+    seasonName: workspace.activeSeason?.name ?? 'Season',
+    accent: workspace.activeTeam?.primaryColor ?? '#ef3340',
+    secondaryAccent: workspace.activeTeam?.secondaryColor ?? '#f4c95d',
+    abbreviation: workspace.activeTeam?.abbreviation ?? 'SF'
+  };
 
   function updateMembership(membership: RosterMembership, patch: Partial<RosterMembershipInput>) {
     workspace.updateRosterMembership(membership.id, membershipInput(membership, patch));
@@ -94,20 +136,20 @@ export default function RosterPage() {
 
     <section className="team-hq-body">
       <div className="team-hq-main panel">
-        {view === 'players' && <PlayerGrid rows={rows} selectedId={selected?.player.id} onSelect={selectPlayer} />}
+        {view === 'players' && <PlayerGrid rows={rows} selectedId={selected?.player.id} onSelect={selectPlayer} performanceFor={performanceFor} />}
         {view === 'lineup' && <LineupView rows={rows} starters={starters} libero={libero} onSelect={selectPlayer} onUpdate={updateMembership} onAssignLibero={assignLibero} />}
-        {view === 'stats' && <StatsView rows={rows} onSelect={selectPlayer} />}
+        {view === 'stats' && <StatsView rows={rows} onSelect={selectPlayer} performanceFor={performanceFor} />}
       </div>
-      <aside className="player-focus panel">{selected ? <PlayerFocus row={selected} performance={performanceFor(selected.player.id)} onUpdate={(patch) => updateRosterRole(selected.membership, patch)} /> : <div className="team-hq-empty"><span>◇</span><p>Add players from the Players page to build this roster.</p></div>}</aside>
+      <aside className="player-focus panel">{selected ? <PlayerFocus row={selected} performance={performanceFor(selected.player.id)} cardContext={cardContext} onUpdate={(patch) => updateRosterRole(selected.membership, patch)} /> : <div className="team-hq-empty"><span>◇</span><p>Add players from the Players page to build this roster.</p></div>}</aside>
     </section>
 
     <SlideOver open={mobileFocusOpen && Boolean(selected)} title="Player details" onClose={() => setMobileFocusOpen(false)}>
-      {selected && <PlayerFocus row={selected} performance={performanceFor(selected.player.id)} onUpdate={(patch) => updateRosterRole(selected.membership, patch)} />}
+      {selected && <PlayerFocus row={selected} performance={performanceFor(selected.player.id)} cardContext={cardContext} onUpdate={(patch) => updateRosterRole(selected.membership, patch)} />}
     </SlideOver>
   </div>;
 }
 
-function PlayerGrid({ rows, selectedId, onSelect }: { rows: RosterRow[]; selectedId?: string; onSelect: (id: string) => void }) {
+function PlayerGrid({ rows, selectedId, onSelect, performanceFor }: { rows: RosterRow[]; selectedId?: string; onSelect: (id: string) => void; performanceFor: (id: string) => Performance }) {
   return <div className="hq-player-grid">
     {rows.map((row) => { const stats = performanceFor(row.player.id); return <button className={`hq-player-card${selectedId === row.player.id ? ' is-selected' : ''}`} key={row.membership.id} onClick={() => onSelect(row.player.id)} type="button">
       <span className="hq-player-number">#{row.membership.jerseyNumber || '—'}</span>
@@ -162,17 +204,110 @@ function TouchDragPlayer({ row, onSelect, onDrop, onZoneChange, className, child
   return <button className={`${className} touch-drag-player`} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerCancel} type="button">{children}</button>;
 }
 
-function StatsView({ rows, onSelect }: { rows: RosterRow[]; onSelect: (id: string) => void }) {
+function StatsView({ rows, onSelect, performanceFor }: { rows: RosterRow[]; onSelect: (id: string) => void; performanceFor: (id: string) => Performance }) {
   const categories: { key: keyof Performance; label: string }[] = [{ key: 'kills', label: 'Kills' }, { key: 'aces', label: 'Aces' }, { key: 'digs', label: 'Digs' }, { key: 'blocks', label: 'Blocks' }, { key: 'assists', label: 'Assists' }];
   return <div className="leaderboard-grid">{categories.map(({ key, label }) => { const ranked = [...rows].sort((a, b) => Number(performanceFor(b.player.id)[key]) - Number(performanceFor(a.player.id)[key])).slice(0, 5); return <section className="leaderboard-card" key={key}><div><p className="eyebrow">Season leaders</p><h3>{label}</h3></div>{ranked.map((row, index) => <button key={row.membership.id} onClick={() => onSelect(row.player.id)} type="button"><span>{index + 1}</span><strong>{row.player.preferredName || row.player.firstName} {row.player.lastName}</strong><b>{performanceFor(row.player.id)[key] || '—'}</b></button>)}</section>; })}</div>;
 }
 
-function PlayerFocus({ row, performance, onUpdate }: { row: RosterRow; performance: Performance; onUpdate: (patch: Partial<RosterMembershipInput>) => void }) {
+type CardContext = {
+  teamName: string;
+  seasonName: string;
+  accent: string;
+  secondaryAccent: string;
+  abbreviation: string;
+};
+
+function PlayerFocus({
+  row,
+  performance,
+  cardContext,
+  onUpdate
+}: {
+  row: RosterRow;
+  performance: Performance;
+  cardContext: CardContext;
+  onUpdate: (patch: Partial<RosterMembershipInput>) => void;
+}) {
   const { player, membership } = row;
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [imageFlash, setImageFlash] = useState<string | null>(null);
+  const playerName = `${player.preferredName || player.firstName} ${player.lastName}`.trim();
+
+  const cardInput = useMemo<PlayerCardInput>(() => ({
+    ...cardContext,
+    playerName,
+    number: membership.jerseyNumber || '—',
+    position: membership.position || player.primaryPosition || '',
+    graduationYear: player.graduationYear || '',
+    height: player.height || '',
+    dominantHand: player.dominantHand || '',
+    captain: membership.captain,
+    libero: membership.libero,
+    starter: membership.starter,
+    statusLabel: statusLabel(membership.status),
+    photo: null,
+    stats: {
+      kills: performance.kills,
+      aces: performance.aces,
+      digs: performance.digs,
+      blocks: performance.blocks,
+      assists: performance.assists,
+      attackPct: performance.hitting,
+      matchesPlayed: performance.matchesPlayed
+    }
+  }), [cardContext, playerName, membership, player, performance]);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function paint() {
+      const photo = player.photoUrl ? await loadPlayerPhoto(player.photoUrl) : null;
+      if (cancelled || !canvasRef.current) return;
+      drawPlayerCard({ ...cardInput, photo }, canvasRef.current);
+    }
+    void paint();
+    return () => {
+      cancelled = true;
+    };
+  }, [cardInput, player.photoUrl]);
+
+  async function saveImage() {
+    try {
+      const photo = player.photoUrl ? await loadPlayerPhoto(player.photoUrl) : null;
+      const result = await savePlayerCard({ ...cardInput, photo });
+      setImageFlash(result === 'shared' ? 'Shared' : 'Saved image');
+      window.setTimeout(() => setImageFlash(null), 1800);
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      setImageFlash('Could not save');
+      window.setTimeout(() => setImageFlash(null), 1800);
+    }
+  }
+
   return <div className="player-focus-inner">
-    <div className="player-focus-hero"><span>#{membership.jerseyNumber || '—'}</span><div><p className="eyebrow">Player focus</p><h3>{player.preferredName || player.firstName} {player.lastName}</h3><small>{membership.position || player.primaryPosition || 'Position not set'} · Class of {player.graduationYear || '—'}</small></div></div>
+    <div className="player-focus-hero"><span>#{membership.jerseyNumber || '—'}</span><div><p className="eyebrow">Player focus</p><h3>{playerName}</h3><small>{membership.position || player.primaryPosition || 'Position not set'} · Class of {player.graduationYear || '—'}</small></div></div>
     <div className="focus-badges">{membership.captain && <span className="role-captain">Captain</span>}{membership.libero && <span className="role-libero">Libero</span>}{membership.starter && <span className="role-starter">Starter</span>}<span className={`focus-status status-${membership.status}`}>{statusLabel(membership.status)}</span></div>
     <div className="focus-stat-grid"><div><span>Kills</span><strong>{performance.kills || '—'}</strong></div><div><span>Aces</span><strong>{performance.aces || '—'}</strong></div><div><span>Digs</span><strong>{performance.digs || '—'}</strong></div><div><span>Blocks</span><strong>{performance.blocks || '—'}</strong></div><div><span>Assists</span><strong>{performance.assists || '—'}</strong></div><div><span>Hitting</span><strong>{performance.hitting}</strong></div></div>
+    <section className="focus-share-card">
+      <div className="focus-share-head">
+        <div>
+          <p className="eyebrow">Share</p>
+          <h4>Player card</h4>
+        </div>
+        <button className="button button-quiet" type="button" onClick={saveImage}>
+          {imageFlash ?? 'Save image'}
+        </button>
+      </div>
+      <p className="focus-share-hint">Season graphic for Messages, Photos, or AirDrop. Stats come from completed matches.</p>
+      <div className="player-card-preview">
+        <canvas
+          ref={canvasRef}
+          className="player-card-canvas"
+          width={PLAYER_CARD_WIDTH}
+          height={PLAYER_CARD_HEIGHT}
+          aria-label={`${playerName} player card`}
+        />
+      </div>
+    </section>
     <section className="focus-actions"><p className="eyebrow">Lineup controls</p><div><button className={membership.starter ? 'is-active' : ''} onClick={() => onUpdate({ starter: !membership.starter })} type="button">{membership.starter ? 'Move to bench' : 'Move to six'}</button><button className={membership.libero ? 'is-active' : ''} onClick={() => onUpdate({ libero: !membership.libero })} type="button">{membership.libero ? 'Move to bench' : 'Set libero'}</button><button className={membership.captain ? 'is-active' : ''} onClick={() => onUpdate({ captain: !membership.captain })} type="button">{membership.captain ? 'Remove captain' : 'Set captain'}</button><button className={membership.portalVisible !== false ? 'is-active' : ''} onClick={() => onUpdate({ portalVisible: membership.portalVisible === false })} type="button">{membership.portalVisible === false ? 'Show on portal' : 'Hide from portal'}</button></div></section>
     <section className="focus-availability"><p className="eyebrow">Availability</p><div>{(['active', 'limited', 'injured', 'away', 'inactive'] as PlayerStatus[]).map((status) => <button className={membership.status === status ? 'is-active' : ''} key={status} onClick={() => onUpdate({ status })} type="button">{statusLabel(status)}</button>)}</div></section>
     <section className="focus-note"><p className="eyebrow">Coach note</p><p>{membership.notes || player.notes || 'No notes added for this player.'}</p></section>
@@ -182,7 +317,6 @@ function PlayerFocus({ row, performance, onUpdate }: { row: RosterRow; performan
 function membershipInput(membership: RosterMembership, patch: Partial<RosterMembershipInput>): RosterMembershipInput {
   return { playerId: membership.playerId, teamId: membership.teamId, seasonId: membership.seasonId, jerseyNumber: membership.jerseyNumber, position: membership.position, status: membership.status, captain: membership.captain, libero: membership.libero, starter: membership.starter, portalVisible: membership.portalVisible ?? true, notes: membership.notes, ...patch };
 }
-function performanceFor(playerId: string): Performance { return seededPerformance[playerId] ?? { kills: 0, aces: 0, digs: 0, blocks: 0, assists: 0, hitting: '—' }; }
 function statusLabel(status: PlayerStatus) { return status === 'active' ? 'Available' : status[0].toUpperCase() + status.slice(1); }
 function todayValue() { const now = new Date(); return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`; }
 function formatDate(value: string) { return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${value}T00:00:00Z`)); }

@@ -51,3 +51,9 @@ This file captures approved future directions that are not yet assigned to an im
 - Advanced exports and integrations
 
 Ideas become implementation work only after they receive a focused PR scope and their effect on existing systems is documented.
+
+## Started in active phases
+
+- Player availability / attendance → Phase 14
+- Shareable match result graphics → Phase 15
+- ESPN-style / shareable player cards → Phase 16
