@@ -12,6 +12,14 @@ export type TryoutSessionStatus = 'draft' | 'open' | 'evaluating' | 'closed';
 export type TryoutDecision = 'pending' | 'accepted' | 'waitlist' | 'declined';
 export type TryoutRecommendation = '' | 'strong-yes' | 'yes' | 'maybe' | 'no';
 
+export type TeamPortalSettings = {
+  shareSchedule: boolean;
+  shareResults: boolean;
+  shareStats: boolean;
+  shareRecord: boolean;
+  intro: string;
+};
+
 export type Organization = { id:string; name:string; type:OrganizationType; city:string; state:string; archived:boolean; createdAt:string };
 export type Team = {
   id: string;
@@ -31,10 +39,25 @@ export type Team = {
   defaultWinByTwo: boolean;
   defaultInitialServe: MatchSide;
   defaultRotationSystem: '4-2' | '5-1' | '5-1-no-libero' | '6-2' | '6-2-no-libero' | 'custom';
+  portalSettings: TeamPortalSettings;
 };
 export type Season = { id:string; teamId:string; name:string; startDate:string; endDate:string; status:SeasonStatus; archived:boolean; createdAt:string };
 export type Player = { id:string; organizationId:string; firstName:string; lastName:string; preferredName:string; photoUrl:string; graduationYear:string; height:string; dominantHand:DominantHand; primaryPosition:string; secondaryPosition:string; notes:string; archived:boolean; createdAt:string };
-export type RosterMembership = { id:string; playerId:string; teamId:string; seasonId:string; jerseyNumber:string; position:string; status:PlayerStatus; captain:boolean; libero:boolean; starter:boolean; notes:string; createdAt:string };
+export type RosterMembership = {
+  id: string;
+  playerId: string;
+  teamId: string;
+  seasonId: string;
+  jerseyNumber: string;
+  position: string;
+  status: PlayerStatus;
+  captain: boolean;
+  libero: boolean;
+  starter: boolean;
+  portalVisible: boolean;
+  notes: string;
+  createdAt: string;
+};
 export type ScheduleEvent = { id:string; teamId:string; seasonId:string; type:ScheduleEventType; title:string; date:string; startTime:string; arrivalTime:string; endTime:string; opponent:string; locationType:ScheduleLocationType; venue:string; address:string; court:string; travelNotes:string; notes:string; status:ScheduleEventStatus; createdAt:string; updatedAt:string };
 
 export type MatchSetRecord = { number:number; homeScore:number; awayScore:number; winner:MatchSide | ''; completedAt:string };
@@ -162,7 +185,10 @@ export type TeamUpdateInput = Partial<Omit<Team, 'id' | 'createdAt' | 'archived'
 export type CoachProfileInput = Partial<WorkspaceData['coachProfile']>;
 export type SeasonInput = Pick<Season,'teamId'|'name'|'startDate'|'endDate'|'status'>;
 export type PlayerInput = Pick<Player,'organizationId'|'firstName'|'lastName'|'preferredName'|'photoUrl'|'graduationYear'|'height'|'dominantHand'|'primaryPosition'|'secondaryPosition'|'notes'>;
-export type RosterMembershipInput = Pick<RosterMembership,'playerId'|'teamId'|'seasonId'|'jerseyNumber'|'position'|'status'|'captain'|'libero'|'starter'|'notes'>;
+export type RosterMembershipInput = Pick<
+  RosterMembership,
+  'playerId' | 'teamId' | 'seasonId' | 'jerseyNumber' | 'position' | 'status' | 'captain' | 'libero' | 'starter' | 'portalVisible' | 'notes'
+>;
 export type ScheduleEventInput = Pick<ScheduleEvent,'teamId'|'seasonId'|'type'|'title'|'date'|'startTime'|'arrivalTime'|'endTime'|'opponent'|'locationType'|'venue'|'address'|'court'|'travelNotes'|'notes'|'status'>;
 export type MatchInput = Pick<MatchRecord,'scheduleEventId'|'teamId'|'seasonId'|'opponent'|'locationType'|'format'|'regularSetTarget'|'decidingSetTarget'|'winByTwo'|'initialServe'|'startingPlayerIds'|'liberoPlayerId'>;
 export type TryoutSessionInput = Pick<TryoutSession, 'teamId' | 'seasonId' | 'scheduleEventId' | 'title' | 'date' | 'startTime' | 'venue' | 'capacity' | 'status' | 'notes'>;
@@ -185,3 +211,4 @@ export type TryoutCandidateInput = Pick<
   | 'evaluationNotes'
   | 'convertedPlayerId'
 >;
+export type TeamPortalSettingsInput = Partial<TeamPortalSettings>;

@@ -14,8 +14,9 @@ See `docs/AUDIT_2026-08-05.md` for the full status matrix.
 7. Settings / branding / defaults (Phase 6)
 8. Reports from permanent match events (Phase 7)
 9. Tryouts — sessions, evaluation, roster conversion (Phase 8)
-10. Team Portal, advanced analytics (later)
-11. Final PWA polish, offline sync engine, accessibility, and release readiness
+10. Team Portal — coach preview, privacy, share pack (Phase 9)
+11. Advanced analytics / AI / video (later)
+12. Final PWA polish, offline sync engine, accessibility, and release readiness
 
 Canonical screen plan: `docs/REDESIGN_BLUEPRINT.md`.
 
@@ -89,17 +90,24 @@ Canonical screen plan: `docs/REDESIGN_BLUEPRINT.md`.
 - Player season sheet + touch leaders
 - Copyable season brief
 
-### Next — Tryouts (Phase 8)
+### Done — Phase 8 Tryouts
 
 - Tryout sessions linked to schedule (`type: tryout`)
 - Coach-entered candidates, check-in, 1–5 ratings
 - Accept / waitlist / decline
 - Accept & add to roster (Player + membership)
 
+### Next — Team Portal (Phase 9)
+
+- Coach preview of parent/player read-only snapshot
+- Share controls + portal intro
+- Per-player portal visibility on Roster
+- Copyable portal pack
+
 ### Later
 
+- Hosted parent/player login and auth
 - Public QR registration + hosted forms
-- Team portal sharing
 - Offline sync engine
 - Advanced analytics and AI assists
 - PDF / CSV exports and opponent comparisons

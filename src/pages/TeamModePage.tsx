@@ -18,6 +18,13 @@ const destinations = [
     tone: 'gold'
   },
   {
+    path: '/portal',
+    label: 'Team portal',
+    detail: 'Parent/player preview, share pack, privacy controls',
+    icon: '▦',
+    tone: 'green'
+  },
+  {
     path: '/players',
     label: 'Players',
     detail: 'Profiles, photos, positions — assignment stays on Roster',
@@ -36,7 +43,7 @@ const destinations = [
     label: 'Settings',
     detail: 'Team branding, match defaults, rotation system',
     icon: '⚙',
-    tone: 'green'
+    tone: 'gold'
   }
 ] as const;
 

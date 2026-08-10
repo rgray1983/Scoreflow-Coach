@@ -38,15 +38,15 @@ const seedWorkspace: WorkspaceData = {
     { id: 'player-jade', organizationId: 'org-hartsville', firstName: 'Jade', lastName: 'Walker', preferredName: '', photoUrl: '', graduationYear: '2027', height: '6′1″', dominantHand: 'right', primaryPosition: 'Middle Blocker', secondaryPosition: 'Opposite', notes: '', archived: false, createdAt: now }
   ],
   rosterMemberships: [
-    { id: 'roster-ava', playerId: 'player-ava', teamId: 'team-varsity', seasonId: 'season-2026', jerseyNumber: '12', position: 'OH', status: 'active', captain: true, libero: false, starter: true, notes: '', createdAt: now },
-    { id: 'roster-mia', playerId: 'player-mia', teamId: 'team-varsity', seasonId: 'season-2026', jerseyNumber: '4', position: 'S', status: 'active', captain: false, libero: false, starter: true, notes: '', createdAt: now },
-    { id: 'roster-zoe', playerId: 'player-zoe', teamId: 'team-varsity', seasonId: 'season-2026', jerseyNumber: '7', position: 'L', status: 'active', captain: false, libero: true, starter: false, notes: '', createdAt: now },
-    { id: 'roster-emma', playerId: 'player-emma', teamId: 'team-varsity', seasonId: 'season-2026', jerseyNumber: '9', position: 'MB', status: 'active', captain: false, libero: false, starter: true, notes: '', createdAt: now },
-    { id: 'roster-lily', playerId: 'player-lily', teamId: 'team-varsity', seasonId: 'season-2026', jerseyNumber: '15', position: 'OPP', status: 'active', captain: false, libero: false, starter: true, notes: '', createdAt: now },
-    { id: 'roster-sara', playerId: 'player-sara', teamId: 'team-varsity', seasonId: 'season-2026', jerseyNumber: '18', position: 'OH', status: 'active', captain: false, libero: false, starter: true, notes: '', createdAt: now },
-    { id: 'roster-nora', playerId: 'player-nora', teamId: 'team-varsity', seasonId: 'season-2026', jerseyNumber: '2', position: 'DS', status: 'active', captain: false, libero: false, starter: false, notes: '', createdAt: now },
-    { id: 'roster-kate', playerId: 'player-kate', teamId: 'team-varsity', seasonId: 'season-2026', jerseyNumber: '10', position: 'S', status: 'active', captain: false, libero: false, starter: false, notes: '', createdAt: now },
-    { id: 'roster-jade', playerId: 'player-jade', teamId: 'team-varsity', seasonId: 'season-2026', jerseyNumber: '21', position: 'MB', status: 'active', captain: false, libero: false, starter: true, notes: '', createdAt: now }
+    { id: 'roster-ava', playerId: 'player-ava', teamId: 'team-varsity', seasonId: 'season-2026', jerseyNumber: '12', position: 'OH', status: 'active', captain: true, libero: false, starter: true, portalVisible: true, notes: '', createdAt: now },
+    { id: 'roster-mia', playerId: 'player-mia', teamId: 'team-varsity', seasonId: 'season-2026', jerseyNumber: '4', position: 'S', status: 'active', captain: false, libero: false, starter: true, portalVisible: true, notes: '', createdAt: now },
+    { id: 'roster-zoe', playerId: 'player-zoe', teamId: 'team-varsity', seasonId: 'season-2026', jerseyNumber: '7', position: 'L', status: 'active', captain: false, libero: true, starter: false, portalVisible: true, notes: '', createdAt: now },
+    { id: 'roster-emma', playerId: 'player-emma', teamId: 'team-varsity', seasonId: 'season-2026', jerseyNumber: '9', position: 'MB', status: 'active', captain: false, libero: false, starter: true, portalVisible: true, notes: '', createdAt: now },
+    { id: 'roster-lily', playerId: 'player-lily', teamId: 'team-varsity', seasonId: 'season-2026', jerseyNumber: '15', position: 'OPP', status: 'active', captain: false, libero: false, starter: true, portalVisible: true, notes: '', createdAt: now },
+    { id: 'roster-sara', playerId: 'player-sara', teamId: 'team-varsity', seasonId: 'season-2026', jerseyNumber: '18', position: 'OH', status: 'active', captain: false, libero: false, starter: true, portalVisible: true, notes: '', createdAt: now },
+    { id: 'roster-nora', playerId: 'player-nora', teamId: 'team-varsity', seasonId: 'season-2026', jerseyNumber: '2', position: 'DS', status: 'active', captain: false, libero: false, starter: false, portalVisible: true, notes: '', createdAt: now },
+    { id: 'roster-kate', playerId: 'player-kate', teamId: 'team-varsity', seasonId: 'season-2026', jerseyNumber: '10', position: 'S', status: 'active', captain: false, libero: false, starter: false, portalVisible: true, notes: '', createdAt: now },
+    { id: 'roster-jade', playerId: 'player-jade', teamId: 'team-varsity', seasonId: 'season-2026', jerseyNumber: '21', position: 'MB', status: 'active', captain: false, libero: false, starter: true, portalVisible: true, notes: '', createdAt: now }
   ],
   scheduleEvents: [
     { id: 'event-practice', teamId: 'team-varsity', seasonId: 'season-2026', type: 'practice', title: 'Serve receive practice', date: '2026-08-08', startTime: '15:30', arrivalTime: '15:15', endTime: '17:30', opponent: '', locationType: 'home', venue: 'Hartsville High School Gym', address: '', court: 'Main Court', travelNotes: '', notes: 'Focus on rotations 2 and 5.', status: 'scheduled', createdAt: now, updatedAt: now },
@@ -93,7 +93,11 @@ function readWorkspace(): WorkspaceData {
       teams,
       seasons: parsed.seasons ?? seedWorkspace.seasons,
       players: mergeSeed(parsed.players,seedWorkspace.players).map((player)=>({...player,photoUrl:player.photoUrl??''})),
-      rosterMemberships: mergeSeed(parsed.rosterMemberships,seedWorkspace.rosterMemberships),
+      rosterMemberships: mergeSeed(parsed.rosterMemberships, seedWorkspace.rosterMemberships).map((membership) => ({
+        ...membership,
+        portalVisible: membership.portalVisible ?? true,
+        notes: membership.notes ?? ''
+      })),
       scheduleEvents: parsed.scheduleEvents ?? seedWorkspace.scheduleEvents,
       matches: (parsed.matches ?? []).map((match) => ({
         ...match,
@@ -156,8 +160,21 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       addSeason: (input) => { const item: Season = { ...input, id: makeId('season'), archived: false, createdAt: new Date().toISOString() }; setWorkspace((c) => ({ ...c, seasons: [...c.seasons, item], activeTeamId: item.teamId, activeSeasonId: item.id })); },
       addPlayer: (input) => { const item: Player = { ...input, id: makeId('player'), archived: false, createdAt: new Date().toISOString() }; setWorkspace((c) => ({ ...c, players: [...c.players, item] })); return item.id; },
       updatePlayer: (id, input) => setWorkspace((c) => ({ ...c, players: c.players.map((x) => x.id === id ? { ...x, ...input } : x) })),
-      addRosterMembership: (input) => { const item: RosterMembership = { ...input, id: makeId('roster'), createdAt: new Date().toISOString() }; setWorkspace((c) => ({ ...c, rosterMemberships: [...c.rosterMemberships, item] })); },
-      updateRosterMembership: (id, input) => setWorkspace((c) => ({ ...c, rosterMemberships: c.rosterMemberships.map((x) => x.id === id ? { ...x, ...input } : x) })),
+      addRosterMembership: (input) => {
+        const item: RosterMembership = {
+          ...input,
+          portalVisible: input.portalVisible ?? true,
+          id: makeId('roster'),
+          createdAt: new Date().toISOString()
+        };
+        setWorkspace((c) => ({ ...c, rosterMemberships: [...c.rosterMemberships, item] }));
+      },
+      updateRosterMembership: (id, input) => setWorkspace((c) => ({
+        ...c,
+        rosterMemberships: c.rosterMemberships.map((x) =>
+          x.id === id ? { ...x, ...input, portalVisible: input.portalVisible ?? x.portalVisible ?? true } : x
+        )
+      })),
       addScheduleEvent: (input) => { const stamp = new Date().toISOString(); const item: ScheduleEvent = { ...input, id: makeId('event'), createdAt: stamp, updatedAt: stamp }; setWorkspace((c) => ({ ...c, scheduleEvents: [...c.scheduleEvents, item] })); return item.id; },
       updateScheduleEvent: (id, input) => setWorkspace((c) => ({ ...c, scheduleEvents: c.scheduleEvents.map((x) => x.id === id ? { ...x, ...input, updatedAt: new Date().toISOString() } : x) })),
       deleteScheduleEvent: (id) => setWorkspace((c) => ({ ...c, scheduleEvents: c.scheduleEvents.filter((x) => x.id !== id) })),

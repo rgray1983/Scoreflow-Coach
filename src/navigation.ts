@@ -25,7 +25,7 @@ export const coachModes: readonly CoachMode[] = [
     icon: '◆',
     title: 'Team',
     match: (pathname) =>
-      ['/team', '/rosters', '/players', '/teams', '/settings', '/tryouts'].includes(pathname) ||
+      ['/team', '/rosters', '/players', '/teams', '/settings', '/tryouts', '/portal'].includes(pathname) ||
       pathname.startsWith('/tryouts/')
   },
   {
@@ -67,6 +67,7 @@ export function pageTitleForPath(pathname: string): string {
     '/teams': 'Program',
     '/settings': 'Settings',
     '/tryouts': 'Tryouts',
+    '/portal': 'Team Portal',
     '/schedule': 'Schedule',
     '/practice': 'Practice',
     '/rotations': 'Rotation Studio',
