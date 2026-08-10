@@ -77,24 +77,33 @@
 .summary-set-pills {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 6px;
 }
 
 .summary-set-pills span {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 26px;
-  padding: 4px 12px;
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  height: 28px;
+  padding: 0 12px;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: rgba(255, 255, 255, 0.04);
   color: var(--muted);
   font-size: 0.62rem;
-  font-weight: 850;
-  letter-spacing: 0.01em;
-  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1;
   white-space: nowrap;
+}
+
+/* Optical vertical center: heavy small fonts sit low in the em-box. */
+.summary-set-pills span::before {
+  content: '';
+  display: block;
+  height: 0;
+  margin-top: -0.08em;
 }
 
 .summary-set-pills span.is-home {
