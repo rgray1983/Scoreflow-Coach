@@ -1,7 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { HashRouter } from 'react-router-dom';
-import { registerSW } from 'virtual:pwa-register';
 import App from './App';
 import { WorkspaceProvider } from './context/WorkspaceContext';
 import './styles.css';
@@ -28,12 +27,7 @@ import './reports.css';
 import './tryouts.css';
 import './portal.css';
 import './trends.css';
-
-try {
-  registerSW({ immediate: true });
-} catch {
-  // Tunnel / private demos should still boot if SW registration fails.
-}
+import './pwa.css';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) throw new Error('ScoreFlow Coach root element was not found.');
@@ -41,7 +35,9 @@ if (!rootElement) throw new Error('ScoreFlow Coach root element was not found.')
 createRoot(rootElement).render(
   <StrictMode>
     <HashRouter>
-      <WorkspaceProvider><App /></WorkspaceProvider>
+      <WorkspaceProvider>
+        <App />
+      </WorkspaceProvider>
     </HashRouter>
   </StrictMode>
 );

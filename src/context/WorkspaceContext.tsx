@@ -6,8 +6,9 @@ import type {
 } from '../types/workspace';
 import { DEFAULT_COACH_PROFILE, DEFAULT_TEAM_SETTINGS, hydrateCoachProfile, hydrateTeam } from '../features/settings';
 import { emptyRatings } from '../features/tryouts';
+import { WORKSPACE_STORAGE_KEY } from '../features/pwa';
 
-const STORAGE_KEY = 'scoreflow-coach-workspace-v1';
+const STORAGE_KEY = WORKSPACE_STORAGE_KEY;
 const now = new Date().toISOString();
 
 const seedWorkspace: WorkspaceData = {

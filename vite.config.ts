@@ -16,20 +16,57 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
-      includeAssets: [],
+      registerType: 'prompt',
+      includeAssets: [
+        'icons/favicon.svg',
+        'icons/apple-touch-icon.png',
+        'icons/icon-192.png',
+        'icons/icon-512.png',
+        'icons/icon-maskable-192.png',
+        'icons/icon-maskable-512.png'
+      ],
       manifest: {
         name: 'ScoreFlow Coach',
         short_name: 'SF Coach',
-        description: 'Coach workspace for ScoreFlow teams, rosters, matches, rotations, and reports.',
+        description:
+          'Court-side volleyball coaching OS — Live Match, Rotation Studio, practice, reports, and team tools.',
         theme_color: '#101827',
-        background_color: '#eef2f7',
+        background_color: '#08090d',
         display: 'standalone',
+        orientation: 'any',
         start_url: './',
-        scope: './'
+        scope: './',
+        categories: ['sports', 'productivity'],
+        icons: [
+          {
+            src: 'icons/icon-192.png',
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'any'
+          },
+          {
+            src: 'icons/icon-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'any'
+          },
+          {
+            src: 'icons/icon-maskable-192.png',
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'maskable'
+          },
+          {
+            src: 'icons/icon-maskable-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable'
+          }
+        ]
       },
       workbox: {
-        navigateFallback: 'index.html'
+        navigateFallback: 'index.html',
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest}']
       }
     })
   ]

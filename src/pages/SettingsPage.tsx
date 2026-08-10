@@ -14,6 +14,15 @@ import {
   hydrateTeam,
   initialsFromName
 } from '../features/settings';
+import {
+  downloadBackup,
+  estimateLocalStorageBytes,
+  formatBytes,
+  readBackupFile,
+  restoreLocalBackup,
+  useInstallPrompt,
+  useOnlineStatus
+} from '../features/pwa';
 import { SYSTEM_OPTIONS, type RotationSystem } from '../features/rotation-studio';
 import type { MatchFormat, MatchSide } from '../types/workspace';
 
@@ -22,8 +31,14 @@ export default function SettingsPage() {
   const team = workspace.activeTeam;
   const logoInputRef = useRef<HTMLInputElement>(null);
   const coachInputRef = useRef<HTMLInputElement>(null);
+  const backupInputRef = useRef<HTMLInputElement>(null);
   const [saved, setSaved] = useState(false);
   const [mediaError, setMediaError] = useState('');
+  const [deviceFlash, setDeviceFlash] = useState('');
+  const [deviceError, setDeviceError] = useState('');
+  const online = useOnlineStatus();
+  const { canInstall, installed, promptInstall } = useInstallPrompt();
+  const storageBytes = estimateLocalStorageBytes();
 
   const [name, setName] = useState('');
   const [level, setLevel] = useState('');
@@ -71,9 +86,10 @@ export default function SettingsPage() {
   }, [workspace.coachProfile]);
 
   useEffect(() => {
-    if (window.location.hash !== '#coach') return;
+    const hash = window.location.hash;
+    if (hash !== '#coach' && hash !== '#device') return;
     window.requestAnimationFrame(() => {
-      document.getElementById('coach')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   }, []);
 
@@ -410,6 +426,93 @@ export default function SettingsPage() {
             </div>
           </div>
         </form>
+
+        <section className="panel settings-card settings-device-card" id="device">
+          <div className="panel-heading compact">
+            <div>
+              <p className="eyebrow">Device & release</p>
+              <h3>Install, offline, backup</h3>
+            </div>
+          </div>
+          <div className="settings-device-grid">
+            <div className="settings-device-stat">
+              <span>Connection</span>
+              <strong>{online ? 'Online' : 'Offline'}</strong>
+            </div>
+            <div className="settings-device-stat">
+              <span>Install</span>
+              <strong>{installed ? 'Installed PWA' : canInstall ? 'Ready to install' : 'Browser / tab'}</strong>
+            </div>
+            <div className="settings-device-stat">
+              <span>Local storage</span>
+              <strong>{formatBytes(storageBytes)}</strong>
+            </div>
+          </div>
+          <p className="settings-device-note">
+            ScoreFlow Coach is local-first. Workspace, live match snapshots, practice plans, and rotations save on this
+            device. Export a backup before clearing browser data.
+          </p>
+          <div className="settings-actions">
+            <button
+              className="button button-primary"
+              type="button"
+              disabled={!canInstall}
+              onClick={() => {
+                void promptInstall().then((result) => {
+                  if (result === 'accepted') setDeviceFlash('Install started');
+                  if (result === 'unavailable') setDeviceError('Install is not available in this browser right now.');
+                });
+              }}
+            >
+              {installed ? 'Already installed' : 'Install app'}
+            </button>
+            <button
+              className="button button-quiet"
+              type="button"
+              onClick={() => {
+                downloadBackup();
+                setDeviceError('');
+                setDeviceFlash('Backup downloaded');
+              }}
+            >
+              Export backup
+            </button>
+            <button className="button button-quiet" type="button" onClick={() => backupInputRef.current?.click()}>
+              Import backup
+            </button>
+            <input
+              ref={backupInputRef}
+              className="team-mark-file"
+              type="file"
+              accept="application/json,.json"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = '';
+                if (!file) return;
+                void readBackupFile(file)
+                  .then((payload) => {
+                    if (
+                      !window.confirm(
+                        'Import this backup? It replaces local ScoreFlow Coach data on this device, then reloads.'
+                      )
+                    ) {
+                      return;
+                    }
+                    restoreLocalBackup(payload);
+                    setDeviceError('');
+                    setDeviceFlash('Backup restored — reloading');
+                    window.setTimeout(() => window.location.reload(), 500);
+                  })
+                  .catch((error: unknown) => {
+                    setDeviceFlash('');
+                    setDeviceError(error instanceof Error ? error.message : 'Could not import backup.');
+                  });
+              }}
+            />
+          </div>
+          {deviceFlash && <p className="settings-device-flash">{deviceFlash}</p>}
+          {deviceError && <p className="settings-device-flash is-error">{deviceError}</p>}
+        </section>
       </section>
     </div>
   );
