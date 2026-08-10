@@ -8,6 +8,7 @@ import {
   buildPracticeFocus,
   setScoreline
 } from '../features/match-summary';
+import { practiceHandoffPath } from '../features/practice';
 import { formatDate, formatTime } from '../lib/dateFormat';
 
 export default function MatchSummaryPage() {
@@ -72,7 +73,7 @@ export default function MatchSummaryPage() {
           </p>
           <div className="hero-actions">
             <NavLink className="button button-primary" to={`/live-match?reopen=${summaryMatch.id}`}>Reopen match</NavLink>
-            <NavLink className="button button-quiet" to="/practice">Send to practice</NavLink>
+            <NavLink className="button button-quiet" to={practiceHandoffPath(summaryMatch.id)}>Send to practice</NavLink>
             <NavLink className="button button-quiet" to="/review">Back to Review</NavLink>
           </div>
         </div>
@@ -182,7 +183,7 @@ export default function MatchSummaryPage() {
             </div>
             <div className="summary-focus-list">
               {focuses.map((focus) => (
-                <NavLink className={`summary-focus tone-${focus.tone}`} key={focus.id} to="/practice">
+                <NavLink className={`summary-focus tone-${focus.tone}`} key={focus.id} to={practiceHandoffPath(summaryMatch.id, focus.id)}>
                   <strong>{focus.title}</strong>
                   <small>{focus.detail}</small>
                 </NavLink>
@@ -190,7 +191,7 @@ export default function MatchSummaryPage() {
             </div>
             <div className="summary-loop-actions">
               <NavLink className="button button-quiet" to="/rotations">Fix rotations</NavLink>
-              <NavLink className="button button-quiet" to="/practice">Open practice</NavLink>
+              <NavLink className="button button-quiet" to={practiceHandoffPath(summaryMatch.id)}>Open practice</NavLink>
             </div>
           </article>
 

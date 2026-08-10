@@ -2,6 +2,7 @@ import { NavLink } from 'react-router-dom';
 import ContextBar from '../components/ContextBar';
 import { useWorkspace } from '../context/WorkspaceContext';
 import { setScoreline } from '../features/match-summary';
+import { practiceHandoffPath } from '../features/practice';
 import { formatDate } from '../lib/dateFormat';
 
 export default function ReviewPage() {
@@ -35,7 +36,7 @@ export default function ReviewPage() {
             ) : (
               <NavLink className="button button-primary" to="/live-match">Play a match</NavLink>
             )}
-            <NavLink className="button button-quiet" to="/practice">Practice focus</NavLink>
+            <NavLink className="button button-quiet" to={latest ? practiceHandoffPath(latest.id) : '/practice'}>Practice focus</NavLink>
           </div>
         </div>
         <div className="mode-metric-strip" aria-label="Review snapshot">
@@ -103,7 +104,7 @@ export default function ReviewPage() {
             </div>
           </div>
           <div className="mode-destination-grid is-compact">
-            <NavLink className="mode-destination tone-green" to="/practice">
+            <NavLink className="mode-destination tone-green" to={latest ? practiceHandoffPath(latest.id) : '/practice'}>
               <span className="mode-destination-icon" aria-hidden="true">◇</span>
               <span>
                 <strong>Practice planner</strong>

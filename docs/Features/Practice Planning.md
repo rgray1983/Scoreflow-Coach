@@ -16,6 +16,19 @@ Turn match observations and season goals into organized, reusable practices.
 - Use the workspace without an internet connection
 - Responsive phone and iPad layouts
 
+## Match pain points (Phase 5)
+
+Practice closes the coaching loop from Match Summary:
+
+1. Summary focus chips link to `/practice?fromMatch=<matchId>&focus=<id>`
+2. Practice shows a **From Match Summary** handoff with the same heuristics
+3. Coach can **Apply to plan** (focus + drills), **Focus only**, or **Add drills**
+4. Suggested drills are mapped from focus ids (serve, receive, attack, defense)
+5. Plans store `sourceMatchId` / `appliedFocusIds` for provenance
+
+Module: `src/features/practice/` (types, storage, drills, suggestions).  
+Focus heuristics remain owned by `src/features/match-summary` (`buildPracticeFocus`).
+
 ## Planned capabilities
 
 - Create or duplicate practices directly from the Practice workspace
@@ -28,7 +41,6 @@ Turn match observations and season goals into organized, reusable practices.
 
 ## Future connections
 
-- Suggested focus areas from recent match statistics
 - Rotation-specific drills
 - Player development goals
 - Recurring practice schedules
