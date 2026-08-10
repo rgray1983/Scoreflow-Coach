@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { coachModes, pageTitleForPath } from './navigation';
+import { useWorkspace } from './context/WorkspaceContext';
 import SchedulePage from './pages/SchedulePage';
 import PracticePage from './pages/PracticePage';
 import TeamsPage from './pages/TeamsPage';
@@ -28,6 +29,8 @@ function PlaceholderPage({ title, summary }: { title: string; summary: string })
 }
 
 function App() {
+  const workspace = useWorkspace();
+  const coach = workspace.coachProfile;
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
   const pageTitle = pageTitleForPath(location.pathname);
@@ -61,11 +64,13 @@ function App() {
           ))}
         </nav>
         <div className="sidebar-footer">
-          <NavLink className="sidebar-footer-link" to="/settings" aria-label="Open settings">
-            <span className="avatar">RG</span>
+          <NavLink className="sidebar-footer-link" to="/settings#coach" aria-label="Open coach settings">
+            <span className={`avatar${coach.photoUrl ? ' has-photo' : ''}`}>
+              {coach.photoUrl ? <img src={coach.photoUrl} alt="" /> : coach.initials}
+            </span>
             <div>
-              <strong>Richie</strong>
-              <small>Settings & defaults</small>
+              <strong>{coach.displayName}</strong>
+              <small>{coach.title}</small>
             </div>
           </NavLink>
         </div>
@@ -93,7 +98,13 @@ function App() {
           <div className="topbar-actions">
             <button className="icon-button" type="button" aria-label="Search">⌕</button>
             <button className="icon-button notification-button" type="button" aria-label="Notifications">●</button>
-            <NavLink className="profile-button" to="/team" aria-label="Team and setup">RG</NavLink>
+            <NavLink
+              className={`profile-button${coach.photoUrl ? ' has-photo' : ''}`}
+              to="/settings#coach"
+              aria-label={`${coach.displayName} settings`}
+            >
+              {coach.photoUrl ? <img src={coach.photoUrl} alt="" /> : coach.initials}
+            </NavLink>
           </div>
         </header>
 

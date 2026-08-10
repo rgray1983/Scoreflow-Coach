@@ -128,7 +128,16 @@ export default function TodayPage() {
           <span className="card-kicker">Active context</span>
           <div className="today-scorecard-teams">
             <div>
-              <span className="team-badge" style={{ background: activeTeam ? `linear-gradient(145deg, ${activeTeam.primaryColor}, #6f101c)` : undefined }}>{initials}</span>
+              <span
+                className={`team-badge${activeTeam?.logoUrl ? ' has-logo' : ''}`}
+                style={
+                  activeTeam && !activeTeam.logoUrl
+                    ? { background: `linear-gradient(145deg, ${activeTeam.primaryColor}, #6f101c)` }
+                    : undefined
+                }
+              >
+                {activeTeam?.logoUrl ? <img src={activeTeam.logoUrl} alt="" /> : initials}
+              </span>
               <strong>{activeTeam?.name ?? 'Your team'}</strong>
             </div>
             <span className="versus">›</span>

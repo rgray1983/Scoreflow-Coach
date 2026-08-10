@@ -19,6 +19,7 @@ export type Team = {
   primaryColor: string;
   secondaryColor: string;
   homeCourt: string;
+  logoUrl: string;
   archived: boolean;
   createdAt: string;
   defaultMatchFormat: MatchFormat;
@@ -92,10 +93,30 @@ export type MatchRecord = {
   updatedAt:string;
 };
 
-export type WorkspaceData = { organizations:Organization[]; teams:Team[]; seasons:Season[]; players:Player[]; rosterMemberships:RosterMembership[]; scheduleEvents:ScheduleEvent[]; matches:MatchRecord[]; activeOrganizationId:string; activeTeamId:string; activeSeasonId:string };
+export type WorkspaceData = {
+  organizations: Organization[];
+  teams: Team[];
+  seasons: Season[];
+  players: Player[];
+  rosterMemberships: RosterMembership[];
+  scheduleEvents: ScheduleEvent[];
+  matches: MatchRecord[];
+  activeOrganizationId: string;
+  activeTeamId: string;
+  activeSeasonId: string;
+  coachProfile: {
+    displayName: string;
+    title: string;
+    photoUrl: string;
+    initials: string;
+  };
+};
 export type OrganizationInput = Pick<Organization,'name'|'type'|'city'|'state'>;
-export type TeamInput = Pick<Team, 'organizationId' | 'name' | 'level' | 'abbreviation' | 'primaryColor' | 'secondaryColor' | 'homeCourt'>;
+export type TeamInput = Pick<Team, 'organizationId' | 'name' | 'level' | 'abbreviation' | 'primaryColor' | 'secondaryColor' | 'homeCourt'> & {
+  logoUrl?: string;
+};
 export type TeamUpdateInput = Partial<Omit<Team, 'id' | 'createdAt' | 'archived'>>;
+export type CoachProfileInput = Partial<WorkspaceData['coachProfile']>;
 export type SeasonInput = Pick<Season,'teamId'|'name'|'startDate'|'endDate'|'status'>;
 export type PlayerInput = Pick<Player,'organizationId'|'firstName'|'lastName'|'preferredName'|'photoUrl'|'graduationYear'|'height'|'dominantHand'|'primaryPosition'|'secondaryPosition'|'notes'>;
 export type RosterMembershipInput = Pick<RosterMembership,'playerId'|'teamId'|'seasonId'|'jerseyNumber'|'position'|'status'|'captain'|'libero'|'starter'|'notes'>;

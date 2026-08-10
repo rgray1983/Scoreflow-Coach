@@ -14,6 +14,7 @@ export function hydrateTeam(
     primaryColor: team.primaryColor || '#ef3340',
     secondaryColor: team.secondaryColor || '#f4c95d',
     homeCourt: team.homeCourt ?? '',
+    logoUrl: team.logoUrl ?? '',
     archived: Boolean(team.archived),
     createdAt: team.createdAt ?? new Date().toISOString(),
     ...defaults

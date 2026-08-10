@@ -1,14 +1,18 @@
-import { useEffect, useMemo, useState, type CSSProperties, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type CSSProperties, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import ContextBar from '../components/ContextBar';
 import SelectField from '../components/SelectField';
+import TeamMark from '../components/TeamMark';
 import { useWorkspace } from '../context/WorkspaceContext';
 import {
   DECIDING_TARGET_OPTIONS,
   DEFAULT_TEAM_SETTINGS,
   SET_TARGET_OPTIONS,
+  fileToDataUrl,
   formatLabel,
-  hydrateTeam
+  hydrateCoachProfile,
+  hydrateTeam,
+  initialsFromName
 } from '../features/settings';
 import { SYSTEM_OPTIONS, type RotationSystem } from '../features/rotation-studio';
 import type { MatchFormat, MatchSide } from '../types/workspace';
@@ -16,12 +20,16 @@ import type { MatchFormat, MatchSide } from '../types/workspace';
 export default function SettingsPage() {
   const workspace = useWorkspace();
   const team = workspace.activeTeam;
+  const logoInputRef = useRef<HTMLInputElement>(null);
+  const coachInputRef = useRef<HTMLInputElement>(null);
   const [saved, setSaved] = useState(false);
+  const [mediaError, setMediaError] = useState('');
 
   const [name, setName] = useState('');
   const [level, setLevel] = useState('');
   const [abbreviation, setAbbreviation] = useState('');
   const [homeCourt, setHomeCourt] = useState('');
+  const [logoUrl, setLogoUrl] = useState('');
   const [primaryColor, setPrimaryColor] = useState('#ef3340');
   const [secondaryColor, setSecondaryColor] = useState('#f4c95d');
   const [format, setFormat] = useState<MatchFormat>(DEFAULT_TEAM_SETTINGS.defaultMatchFormat);
@@ -31,6 +39,11 @@ export default function SettingsPage() {
   const [initialServe, setInitialServe] = useState<MatchSide>(DEFAULT_TEAM_SETTINGS.defaultInitialServe);
   const [rotationSystem, setRotationSystem] = useState<RotationSystem>(DEFAULT_TEAM_SETTINGS.defaultRotationSystem);
 
+  const [coachName, setCoachName] = useState(workspace.coachProfile.displayName);
+  const [coachTitle, setCoachTitle] = useState(workspace.coachProfile.title);
+  const [coachInitials, setCoachInitials] = useState(workspace.coachProfile.initials);
+  const [coachPhoto, setCoachPhoto] = useState(workspace.coachProfile.photoUrl);
+
   useEffect(() => {
     if (!team) return;
     const hydrated = hydrateTeam(team);
@@ -38,6 +51,7 @@ export default function SettingsPage() {
     setLevel(hydrated.level);
     setAbbreviation(hydrated.abbreviation);
     setHomeCourt(hydrated.homeCourt);
+    setLogoUrl(hydrated.logoUrl);
     setPrimaryColor(hydrated.primaryColor);
     setSecondaryColor(hydrated.secondaryColor);
     setFormat(hydrated.defaultMatchFormat);
@@ -47,6 +61,21 @@ export default function SettingsPage() {
     setInitialServe(hydrated.defaultInitialServe);
     setRotationSystem(hydrated.defaultRotationSystem);
   }, [team]);
+
+  useEffect(() => {
+    const coach = hydrateCoachProfile(workspace.coachProfile);
+    setCoachName(coach.displayName);
+    setCoachTitle(coach.title);
+    setCoachInitials(coach.initials);
+    setCoachPhoto(coach.photoUrl);
+  }, [workspace.coachProfile]);
+
+  useEffect(() => {
+    if (window.location.hash !== '#coach') return;
+    window.requestAnimationFrame(() => {
+      document.getElementById('coach')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }, []);
 
   const previewStyle = useMemo(
     () =>
@@ -62,6 +91,43 @@ export default function SettingsPage() {
     window.setTimeout(() => setSaved(false), 1400);
   }
 
+  async function onLogoFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file || !team) return;
+    try {
+      setMediaError('');
+      const dataUrl = await fileToDataUrl(file, { maxSize: 512 });
+      setLogoUrl(dataUrl);
+      workspace.updateTeam(team.id, { logoUrl: dataUrl });
+      showSaved();
+    } catch (error) {
+      setMediaError(error instanceof Error ? error.message : 'Could not upload logo.');
+    }
+  }
+
+  async function onCoachFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    try {
+      setMediaError('');
+      const dataUrl = await fileToDataUrl(file, { maxSize: 320 });
+      setCoachPhoto(dataUrl);
+      workspace.updateCoachProfile({ photoUrl: dataUrl });
+      showSaved();
+    } catch (error) {
+      setMediaError(error instanceof Error ? error.message : 'Could not upload photo.');
+    }
+  }
+
+  function clearLogo() {
+    if (!team) return;
+    setLogoUrl('');
+    workspace.updateTeam(team.id, { logoUrl: '' });
+    showSaved();
+  }
+
   function saveBranding(event: FormEvent) {
     event.preventDefault();
     if (!team) return;
@@ -71,7 +137,8 @@ export default function SettingsPage() {
       abbreviation: abbreviation.trim().toUpperCase().slice(0, 4) || team.abbreviation,
       homeCourt: homeCourt.trim(),
       primaryColor,
-      secondaryColor
+      secondaryColor,
+      logoUrl
     });
     showSaved();
   }
@@ -87,6 +154,19 @@ export default function SettingsPage() {
       defaultInitialServe: initialServe,
       defaultRotationSystem: rotationSystem
     });
+    showSaved();
+  }
+
+  function saveCoach(event: FormEvent) {
+    event.preventDefault();
+    const nextInitials = coachInitials.trim().toUpperCase().slice(0, 3) || initialsFromName(coachName, 'RG');
+    workspace.updateCoachProfile({
+      displayName: coachName.trim() || 'Coach',
+      title: coachTitle.trim() || 'Head Coach',
+      initials: nextInitials,
+      photoUrl: coachPhoto
+    });
+    setCoachInitials(nextInitials);
     showSaved();
   }
 
@@ -127,8 +207,18 @@ export default function SettingsPage() {
             Branding and match defaults for this team. Live Match setup and new Rotation plans use these values.
           </p>
         </div>
-        <div className="settings-brand-preview" aria-hidden="true">
-          <span className="settings-mark">{abbreviation || team.abbreviation}</span>
+        <div className="settings-brand-preview">
+          <TeamMark
+            className="settings-mark"
+            abbreviation={abbreviation || team.abbreviation}
+            logoUrl={logoUrl}
+            primaryColor={primaryColor}
+            secondaryColor={secondaryColor}
+            editable
+            inputRef={logoInputRef}
+            onPickFile={onLogoFile}
+            onClear={logoUrl ? clearLogo : undefined}
+          />
           <div>
             <strong>{name || team.name}</strong>
             <small>
@@ -138,6 +228,8 @@ export default function SettingsPage() {
         </div>
         {saved && <em className="settings-saved">Saved</em>}
       </section>
+
+      {mediaError && <p className="settings-media-error">{mediaError}</p>}
 
       <section className="settings-grid">
         <form className="panel settings-card" onSubmit={saveBranding}>
@@ -248,6 +340,71 @@ export default function SettingsPage() {
             </button>
             <button className="button button-quiet" type="button" onClick={resetDefaults}>
               Reset to ScoreFlow defaults
+            </button>
+          </div>
+        </form>
+
+        <form className="panel settings-card settings-coach-card" id="coach" onSubmit={saveCoach}>
+          <div className="panel-heading compact">
+            <div>
+              <p className="eyebrow">Coach profile</p>
+              <h3>Your shell identity</h3>
+            </div>
+          </div>
+          <div className="settings-coach-row">
+            <button
+              className={`settings-coach-avatar${coachPhoto ? ' has-photo' : ''}`}
+              type="button"
+              aria-label={coachPhoto ? 'Change coach photo' : 'Upload coach photo'}
+              onClick={() => coachInputRef.current?.click()}
+            >
+              {coachPhoto ? <img src={coachPhoto} alt="" /> : <span>{coachInitials || 'RG'}</span>}
+              <i>+</i>
+            </button>
+            <input ref={coachInputRef} className="team-mark-file" type="file" accept="image/*" onChange={onCoachFile} />
+            <div className="settings-form-grid">
+              <label>
+                <span>Display name</span>
+                <input
+                  value={coachName}
+                  onChange={(event) => {
+                    setCoachName(event.target.value);
+                    if (!coachInitials || coachInitials === initialsFromName(coachName, 'RG')) {
+                      setCoachInitials(initialsFromName(event.target.value, 'RG'));
+                    }
+                  }}
+                />
+              </label>
+              <label>
+                <span>Title</span>
+                <input value={coachTitle} onChange={(event) => setCoachTitle(event.target.value)} />
+              </label>
+              <label>
+                <span>Initials</span>
+                <input
+                  value={coachInitials}
+                  maxLength={3}
+                  onChange={(event) => setCoachInitials(event.target.value.toUpperCase())}
+                />
+              </label>
+              {coachPhoto && (
+                <button
+                  className="button button-quiet"
+                  type="button"
+                  onClick={() => {
+                    setCoachPhoto('');
+                    workspace.updateCoachProfile({ photoUrl: '' });
+                    showSaved();
+                  }}
+                >
+                  Remove photo
+                </button>
+              )}
+            </div>
+          </div>
+          <div className="settings-actions">
+            <button className="button button-primary" type="submit">
+              Save coach profile
             </button>
           </div>
         </form>

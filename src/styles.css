@@ -87,6 +87,11 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--gold); outline-
 .notification-button { position: relative; color: var(--muted); font-size: .55rem; }
 .notification-button::after { content: ''; position: absolute; top: 8px; right: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 3px var(--panel-soft); }
 .profile-button { width: 40px; height: 40px; border: 0; font-size: .72rem; }
+.avatar.has-photo, .profile-button.has-photo { padding: 0; overflow: hidden; }
+.avatar img, .profile-button img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
+.team-badge.has-logo { padding: 0; overflow: hidden; background: rgba(255,255,255,.06) !important; }
+.team-badge img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
+
 
 .route-viewport { min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 14px 16px 18px; scrollbar-color: rgba(255,255,255,.16) transparent; }
 .panel { min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-xl); background: linear-gradient(145deg, rgba(31,34,42,.96), rgba(18,20,26,.98)); box-shadow: var(--shadow); }
