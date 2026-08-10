@@ -213,3 +213,16 @@ Phase 1 only ensures Live remains reachable as a primary mode and that Today can
 - [x] Docs: Rotations feature, ROADMAP, blueprint, PR note
 - [x] Typecheck + build green on feature branch
 - [x] Draft PR (do not merge until approved)
+
+---
+
+## Phase 5 implementation checklist
+
+- [x] `src/features/practice/` module (types, storage, drills, suggestions)
+- [x] Practice handoff panel from Match Summary focus heuristics
+- [x] `/practice?fromMatch=&focus=` query wiring
+- [x] Apply focus / drills / both onto scheduled practice plan
+- [x] Summary + Review CTAs use `practiceHandoffPath`
+- [x] Docs: Practice Planning, Match Summary, ROADMAP, blueprint, PR note
+- [x] Typecheck + build green on feature branch
+- [x] Draft PR (do not merge until approved)
