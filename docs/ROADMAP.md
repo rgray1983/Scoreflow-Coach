@@ -20,8 +20,9 @@ See `docs/AUDIT_2026-08-05.md` for the full status matrix.
 13. Exports & opponent comparisons (Phase 12)
 14. Rotation → Live Match handoff (Phase 13)
 15. Event availability & attendance (Phase 14)
-16. Advanced analytics / AI / video (later)
-17. Cloud offline sync engine (later)
+16. Match result cards (Phase 15)
+17. Advanced analytics / AI / video (later)
+18. Cloud offline sync engine (later)
 
 Canonical screen plan: `docs/REDESIGN_BLUEPRINT.md`.
 
@@ -135,11 +136,17 @@ Canonical screen plan: `docs/REDESIGN_BLUEPRINT.md`.
 - Live chrome shows plan; Snap to receive formation
 - Rotation Studio **Use in Match** deep link
 
-### Next — Event availability & attendance (Phase 14)
+### Done — Phase 14 Event availability & attendance
 
 - Per-event RSVP on Schedule (going / maybe / out)
 - Practice attendance roll call (present / late / absent / excused)
 - Seed attendance from RSVP; Today Hub short-bench / missing RSVP alerts
+
+### Next — Match result cards (Phase 15)
+
+- Shareable match result image from Match Summary
+- Copyable one-line result for group chat
+- Save image / share sheet (mobile-first, no print)
 
 ### Later
 
