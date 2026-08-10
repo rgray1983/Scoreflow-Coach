@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { coachModes, pageTitleForPath } from './navigation';
+import { useWorkspace } from './context/WorkspaceContext';
 import SchedulePage from './pages/SchedulePage';
 import PracticePage from './pages/PracticePage';
 import TeamsPage from './pages/TeamsPage';
@@ -13,6 +14,7 @@ import TeamModePage from './pages/TeamModePage';
 import PreparePage from './pages/PreparePage';
 import ReviewPage from './pages/ReviewPage';
 import MatchSummaryPage from './pages/MatchSummaryPage';
+import SettingsPage from './pages/SettingsPage';
 
 function PlaceholderPage({ title, summary }: { title: string; summary: string }) {
   return (
@@ -27,6 +29,8 @@ function PlaceholderPage({ title, summary }: { title: string; summary: string })
 }
 
 function App() {
+  const workspace = useWorkspace();
+  const coach = workspace.coachProfile;
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
   const pageTitle = pageTitleForPath(location.pathname);
@@ -60,11 +64,15 @@ function App() {
           ))}
         </nav>
         <div className="sidebar-footer">
-          <span className="avatar">RG</span>
-          <div>
-            <strong>Richie</strong>
-            <small>Head Coach</small>
-          </div>
+          <NavLink className="sidebar-footer-link" to="/settings#coach" aria-label="Open coach settings">
+            <span className={`avatar${coach.photoUrl ? ' has-photo' : ''}`}>
+              {coach.photoUrl ? <img src={coach.photoUrl} alt="" /> : coach.initials}
+            </span>
+            <div>
+              <strong>{coach.displayName}</strong>
+              <small>{coach.title}</small>
+            </div>
+          </NavLink>
         </div>
       </aside>
 
@@ -90,7 +98,13 @@ function App() {
           <div className="topbar-actions">
             <button className="icon-button" type="button" aria-label="Search">⌕</button>
             <button className="icon-button notification-button" type="button" aria-label="Notifications">●</button>
-            <NavLink className="profile-button" to="/team" aria-label="Team and setup">RG</NavLink>
+            <NavLink
+              className={`profile-button${coach.photoUrl ? ' has-photo' : ''}`}
+              to="/settings#coach"
+              aria-label={`${coach.displayName} settings`}
+            >
+              {coach.photoUrl ? <img src={coach.photoUrl} alt="" /> : coach.initials}
+            </NavLink>
           </div>
         </header>
 
@@ -112,10 +126,7 @@ function App() {
               path="/reports"
               element={<PlaceholderPage title="Reports" summary="Reports will read permanent match events once Live Match lifecycle persistence lands. Use Review for the coaching loop until then." />}
             />
-            <Route
-              path="/settings"
-              element={<PlaceholderPage title="Settings" summary="Branding and defaults land in Phase 6. Program setup stays under Team → Program for now." />}
-            />
+            <Route path="/settings" element={<SettingsPage />} />
             <Route path="*" element={<Navigate replace to="/" />} />
           </Routes>
         </div>

@@ -1,15 +1,28 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type {
-  MatchInput, MatchRecord, Organization, OrganizationInput, Player, PlayerInput, RosterMembership, RosterMembershipInput,
-  ScheduleEvent, ScheduleEventInput, Season, SeasonInput, Team, TeamInput, WorkspaceData
+  CoachProfileInput, MatchInput, MatchRecord, Organization, OrganizationInput, Player, PlayerInput, RosterMembership, RosterMembershipInput,
+  ScheduleEvent, ScheduleEventInput, Season, SeasonInput, Team, TeamInput, TeamUpdateInput, WorkspaceData
 } from '../types/workspace';
+import { DEFAULT_COACH_PROFILE, DEFAULT_TEAM_SETTINGS, hydrateCoachProfile, hydrateTeam } from '../features/settings';
 
 const STORAGE_KEY = 'scoreflow-coach-workspace-v1';
 const now = new Date().toISOString();
 
 const seedWorkspace: WorkspaceData = {
   organizations: [{ id: 'org-hartsville', name: 'Hartsville High School', type: 'school', city: 'Hartsville', state: 'SC', archived: false, createdAt: now }],
-  teams: [{ id: 'team-varsity', organizationId: 'org-hartsville', name: 'Hartsville Red Foxes', level: 'Varsity', abbreviation: 'HF', primaryColor: '#ef3340', secondaryColor: '#f4c95d', homeCourt: 'Hartsville High School Gym', archived: false, createdAt: now }],
+  teams: [hydrateTeam({
+    id: 'team-varsity',
+    organizationId: 'org-hartsville',
+    name: 'Hartsville Red Foxes',
+    level: 'Varsity',
+    abbreviation: 'HF',
+    primaryColor: '#ef3340',
+    secondaryColor: '#f4c95d',
+    homeCourt: 'Hartsville High School Gym',
+    archived: false,
+    createdAt: now,
+    ...DEFAULT_TEAM_SETTINGS
+  })],
   seasons: [{ id: 'season-2026', teamId: 'team-varsity', name: '2026 School Season', startDate: '2026-08-01', endDate: '2026-11-15', status: 'active', archived: false, createdAt: now }],
   players: [
     { id: 'player-ava', organizationId: 'org-hartsville', firstName: 'Ava', lastName: 'Bennett', preferredName: '', photoUrl: '', graduationYear: '2027', height: '5′10″', dominantHand: 'right', primaryPosition: 'Outside Hitter', secondaryPosition: 'Defensive Specialist', notes: '', archived: false, createdAt: now },
@@ -38,13 +51,16 @@ const seedWorkspace: WorkspaceData = {
     { id: 'event-home-match', teamId: 'team-varsity', seasonId: 'season-2026', type: 'match', title: 'Home vs. Camden', date: '2026-08-12', startTime: '18:00', arrivalTime: '16:45', endTime: '', opponent: 'Camden Bulldogs', locationType: 'home', venue: 'Hartsville High School Gym', address: '', court: 'Main Court', travelNotes: '', notes: '', status: 'scheduled', createdAt: now, updatedAt: now }
   ],
   matches: [],
-  activeOrganizationId: 'org-hartsville', activeTeamId: 'team-varsity', activeSeasonId: 'season-2026'
+  activeOrganizationId: 'org-hartsville', activeTeamId: 'team-varsity', activeSeasonId: 'season-2026',
+  coachProfile: { ...DEFAULT_COACH_PROFILE }
 };
 
 type WorkspaceContextValue = WorkspaceData & {
   activeOrganization?: Organization; activeTeam?: Team; activeSeason?: Season;
   addOrganization: (input: OrganizationInput) => void; addTeam: (input: TeamInput) => void; addSeason: (input: SeasonInput) => void;
   addPlayer: (input: PlayerInput) => string; updatePlayer: (id: string, input: PlayerInput) => void;
+  updateTeam: (id: string, input: TeamUpdateInput) => void;
+  updateCoachProfile: (input: CoachProfileInput) => void;
   addRosterMembership: (input: RosterMembershipInput) => void; updateRosterMembership: (id: string, input: RosterMembershipInput) => void;
   addScheduleEvent: (input: ScheduleEventInput) => string; updateScheduleEvent: (id: string, input: ScheduleEventInput) => void; deleteScheduleEvent: (id: string) => void;
   addMatch: (input: MatchInput) => string; updateMatch: (id: string, input: Partial<MatchRecord>) => void;
@@ -61,9 +77,10 @@ function readWorkspace(): WorkspaceData {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (!stored) return seedWorkspace;
     const parsed = JSON.parse(stored) as Partial<WorkspaceData>;
+    const teams = (parsed.teams ?? seedWorkspace.teams).map((team) => hydrateTeam(team));
     return { ...seedWorkspace, ...parsed,
       organizations: parsed.organizations ?? seedWorkspace.organizations,
-      teams: parsed.teams ?? seedWorkspace.teams,
+      teams,
       seasons: parsed.seasons ?? seedWorkspace.seasons,
       players: mergeSeed(parsed.players,seedWorkspace.players).map((player)=>({...player,photoUrl:player.photoUrl??''})),
       rosterMemberships: mergeSeed(parsed.rosterMemberships,seedWorkspace.rosterMemberships),
@@ -73,7 +90,8 @@ function readWorkspace(): WorkspaceData {
         events: match.events ?? [],
         sets: match.sets ?? [],
         coachNotes: match.coachNotes ?? ''
-      }))
+      })),
+      coachProfile: hydrateCoachProfile(parsed.coachProfile ?? seedWorkspace.coachProfile)
     };
   } catch { return seedWorkspace; }
 }
@@ -88,7 +106,18 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     const activeSeason = workspace.seasons.find((item) => item.id === workspace.activeSeasonId);
     return { ...workspace, activeOrganization, activeTeam, activeSeason,
       addOrganization: (input) => { const item: Organization = { ...input, id: makeId('org'), archived: false, createdAt: new Date().toISOString() }; setWorkspace((c) => ({ ...c, organizations: [...c.organizations, item], activeOrganizationId: item.id, activeTeamId: '', activeSeasonId: '' })); },
-      addTeam: (input) => { const item: Team = { ...input, id: makeId('team'), archived: false, createdAt: new Date().toISOString() }; setWorkspace((c) => ({ ...c, teams: [...c.teams, item], activeOrganizationId: item.organizationId, activeTeamId: item.id, activeSeasonId: '' })); },
+      addTeam: (input) => {
+        const item = hydrateTeam({ ...DEFAULT_TEAM_SETTINGS, ...input, id: makeId('team'), archived: false, createdAt: new Date().toISOString() });
+        setWorkspace((c) => ({ ...c, teams: [...c.teams, item], activeOrganizationId: item.organizationId, activeTeamId: item.id, activeSeasonId: '' }));
+      },
+      updateTeam: (id, input) => setWorkspace((c) => ({
+        ...c,
+        teams: c.teams.map((team) => (team.id === id ? hydrateTeam({ ...team, ...input, id: team.id }) : team))
+      })),
+      updateCoachProfile: (input) => setWorkspace((c) => ({
+        ...c,
+        coachProfile: hydrateCoachProfile({ ...c.coachProfile, ...input })
+      })),
       addSeason: (input) => { const item: Season = { ...input, id: makeId('season'), archived: false, createdAt: new Date().toISOString() }; setWorkspace((c) => ({ ...c, seasons: [...c.seasons, item], activeTeamId: item.teamId, activeSeasonId: item.id })); },
       addPlayer: (input) => { const item: Player = { ...input, id: makeId('player'), archived: false, createdAt: new Date().toISOString() }; setWorkspace((c) => ({ ...c, players: [...c.players, item] })); return item.id; },
       updatePlayer: (id, input) => setWorkspace((c) => ({ ...c, players: c.players.map((x) => x.id === id ? { ...x, ...input } : x) })),

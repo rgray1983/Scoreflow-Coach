@@ -30,7 +30,7 @@ Unique surfaces that must stay elevated:
 | 3 | Match Summary as first Review surface | This PR |
 | 4 | Rotation Studio polish (systems, roles, formations, share/teach) | This PR |
 | 5 | Practice linked to match pain points | This PR |
-| 6 | Settings / branding / defaults | Later |
+| 6 | Settings / branding / defaults | This PR |
 | Later | Tryouts, Team Portal, advanced analytics / AI / video | Deferred |
 
 ---
@@ -47,7 +47,7 @@ Primary navigation collapses to five modes. Teams / Players / Settings are **set
 | **Live** | `/live-match` | Fullscreen match execution | `/live-match` |
 | **Review** | `/review` | Match summary, reports, trends | `/reports` |
 
-Settings lives at `/settings` (placeholder until Phase 6), reachable from Team setup and the shell footer — not a sixth primary mode.
+Settings lives at `/settings` (Phase 6), reachable from Team setup and the shell footer — not a sixth primary mode.
 
 ### Shell rules
 
@@ -94,7 +94,7 @@ Settings lives at `/settings` (placeholder until Phase 6), reachable from Team s
 | Roster / Team HQ | Lineup, roles, starters, libero, captains, availability | `/rosters` |
 | Players | Profiles owned here; jersey/role assignment stays on Roster | `/players` |
 | Program | Organizations, teams, seasons, branding colors | `/teams` |
-| Settings entry | Defaults, branding polish (Phase 6) | `/settings` |
+| Settings entry | Defaults, branding polish | `/settings` |
 
 **Phase 1:** Mode landing with ContextBar + destination rows into existing pages. No rewrite of Roster/Players/Teams internals.
 
@@ -224,5 +224,20 @@ Phase 1 only ensures Live remains reachable as a primary mode and that Today can
 - [x] Apply focus / drills / both onto scheduled practice plan
 - [x] Summary + Review CTAs use `practiceHandoffPath`
 - [x] Docs: Practice Planning, Match Summary, ROADMAP, blueprint, PR note
+- [x] Typecheck + build green on feature branch
+- [x] Draft PR (do not merge until approved)
+
+---
+
+## Phase 6 implementation checklist
+
+- [x] `/settings` page replaces placeholder
+- [x] Per-team branding editor + color preview
+- [x] Match defaults (format, targets, win-by-two, serve)
+- [x] Default rotation system for new Rotation Studio plans
+- [x] `updateTeam` + hydrate migration for stored teams
+- [x] Match Setup + Rotation Studio consume defaults
+- [x] Shell footer + Team hub entry
+- [x] Docs: Settings feature, ROADMAP, blueprint, PR note
 - [x] Typecheck + build green on feature branch
 - [x] Draft PR (do not merge until approved)

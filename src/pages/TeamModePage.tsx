@@ -27,7 +27,7 @@ const destinations = [
   {
     path: '/settings',
     label: 'Settings',
-    detail: 'Defaults and branding (Phase 6)',
+    detail: 'Team branding, match defaults, rotation system',
     icon: '⚙',
     tone: 'green'
   }

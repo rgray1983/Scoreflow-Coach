@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { MatchFormat, MatchRecord, MatchSide, ScheduleEvent, ScheduleLocationType } from '../types/workspace';
+import { DEFAULT_TEAM_SETTINGS, type TeamMatchDefaults } from '../features/settings';
 
 type SetupPlayer = { id: string; name: string; number: string; position: string; libero: boolean; captain: boolean; starter: boolean; photoUrl: string };
 export type MatchSetupValue = {
@@ -21,6 +22,7 @@ type Props = {
   events: ScheduleEvent[];
   players: SetupPlayer[];
   completedMatches?: MatchRecord[];
+  defaults?: Partial<TeamMatchDefaults>;
   onCancel: () => void;
   onStart: (value: MatchSetupValue) => void;
   onReopen?: (matchId: string) => void;
@@ -31,10 +33,12 @@ export default function MatchSetupScreen({
   events,
   players,
   completedMatches = [],
+  defaults,
   onCancel,
   onStart,
   onReopen
 }: Props) {
+  const matchDefaults = { ...DEFAULT_TEAM_SETTINGS, ...defaults };
   const matchEvents = useMemo(
     () => events.filter((event) => event.type === 'match' && event.status !== 'completed').sort((a, b) => `${a.date}${a.startTime}`.localeCompare(`${b.date}${b.startTime}`)),
     [events]
@@ -43,11 +47,11 @@ export default function MatchSetupScreen({
   const selectedEvent = matchEvents.find((event) => event.id === eventId);
   const [quickOpponent, setQuickOpponent] = useState('');
   const [quickLocation, setQuickLocation] = useState<ScheduleLocationType>('home');
-  const [format, setFormat] = useState<MatchFormat>('best-of-5');
-  const [regularTarget, setRegularTarget] = useState(25);
-  const [decidingTarget, setDecidingTarget] = useState(15);
-  const [winByTwo, setWinByTwo] = useState(true);
-  const [serve, setServe] = useState<MatchSide>('home');
+  const [format, setFormat] = useState<MatchFormat>(matchDefaults.defaultMatchFormat);
+  const [regularTarget, setRegularTarget] = useState(matchDefaults.defaultRegularSetTarget);
+  const [decidingTarget, setDecidingTarget] = useState(matchDefaults.defaultDecidingSetTarget);
+  const [winByTwo, setWinByTwo] = useState(matchDefaults.defaultWinByTwo);
+  const [serve, setServe] = useState<MatchSide>(matchDefaults.defaultInitialServe);
   const defaultLibero = players.find((player) => player.libero)?.id ?? '';
   const [liberoId, setLiberoId] = useState(defaultLibero);
   const defaultStarters = players.filter((player) => player.starter && player.id !== defaultLibero).slice(0, 6).map((player) => player.id);
@@ -59,6 +63,20 @@ export default function MatchSetupScreen({
   const locationType = selectedEvent?.locationType ?? quickLocation;
   const canStart = Boolean(opponent && starters.length === 6);
   const reopenable = completedMatches.slice(0, 5);
+
+  useEffect(() => {
+    setFormat(matchDefaults.defaultMatchFormat);
+    setRegularTarget(matchDefaults.defaultRegularSetTarget);
+    setDecidingTarget(matchDefaults.defaultDecidingSetTarget);
+    setWinByTwo(matchDefaults.defaultWinByTwo);
+    setServe(matchDefaults.defaultInitialServe);
+  }, [
+    matchDefaults.defaultMatchFormat,
+    matchDefaults.defaultRegularSetTarget,
+    matchDefaults.defaultDecidingSetTarget,
+    matchDefaults.defaultWinByTwo,
+    matchDefaults.defaultInitialServe
+  ]);
 
   function toggleStarter(id: string) {
     if (id === liberoId) return;

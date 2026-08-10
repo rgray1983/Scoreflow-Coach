@@ -72,16 +72,22 @@ Canonical screen plan: `docs/REDESIGN_BLUEPRINT.md`.
 - Teach mode + copyable teach brief; Export / print
 - Perspective court polish; exit to Prepare hub
 
-### Next — Practice linked to match pain points (Phase 5)
+### Done — Phase 5 Practice pain points
 
 - Handoff from Match Summary focus chips into Practice (`?fromMatch=` / `?focus=`)
 - Apply focus line + suggested drills onto the next scheduled practice plan
 - Pain-point drill mapping (serve / receive / attack / defense)
 - Review hub CTAs carry the same match context
 
+### Next — Settings / branding / defaults (Phase 6)
+
+- Per-team branding editor (colors, home court, abbreviation)
+- Match defaults (format, set targets, serve, win-by-two)
+- Default rotation system for new plans
+- Settings route + shell footer entry
+
 ### Later
 
-- Settings / branding / defaults (Phase 6)
 - Reports and season analytics
 - Tryouts (QR signup → evaluation → convert to player)
 - Team portal sharing

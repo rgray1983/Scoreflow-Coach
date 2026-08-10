@@ -87,7 +87,9 @@ export default function RotationPage() {
   const [setupOpen, setSetupOpen] = useState(false);
   const [teachMode, setTeachMode] = useState(false);
   const [flash, setFlash] = useState('');
-  const [draftSystem, setDraftSystem] = useState<RotationSystem>('5-1');
+  const [draftSystem, setDraftSystem] = useState<RotationSystem>(
+    () => workspace.activeTeam?.defaultRotationSystem ?? '5-1'
+  );
   const [draftName, setDraftName] = useState('Varsity Rotation Plan');
   const [draftAssignments, setDraftAssignments] = useState<RotationPlan['roleAssignments']>({});
   const planRef = useRef<RotationPlan | null>(null);
@@ -119,8 +121,9 @@ export default function RotationPage() {
     } else {
       setPlan(null);
       setSetupOpen(true);
+      const system = workspace.activeTeam?.defaultRotationSystem ?? '5-1';
       const suggested = suggestRoleAssignments(
-        '5-1',
+        system,
         roster.map((player) => ({
           id: player.id,
           position: player.position,
@@ -130,7 +133,7 @@ export default function RotationPage() {
         }))
       );
       setDraftAssignments(suggested);
-      setDraftSystem('5-1');
+      setDraftSystem(system);
       setDraftName(`${workspace.activeTeam?.name ?? 'Team'} Rotation Plan`);
     }
   }, [contextPlans, roster, store.activePlanId, workspace.activeSeasonId, workspace.activeTeam, workspace.activeTeamId]);
@@ -213,10 +216,11 @@ export default function RotationPage() {
       setDraftName(plan.name);
       setDraftAssignments(plan.roleAssignments);
     } else {
-      setDraftSystem('5-1');
+      const system = workspace.activeTeam?.defaultRotationSystem ?? '5-1';
+      setDraftSystem(system);
       setDraftAssignments(
         suggestRoleAssignments(
-          '5-1',
+          system,
           roster.map((player) => ({
             id: player.id,
             position: player.position,
