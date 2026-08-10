@@ -1,0 +1,190 @@
+.settings-workspace {
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 10px;
+}
+
+.settings-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 0.7fr);
+  gap: 16px;
+  align-items: center;
+  padding: 16px;
+}
+
+.settings-hero h2 {
+  margin: 4px 0 0;
+  font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+}
+
+.settings-hero p:not(.eyebrow) {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  max-width: 42rem;
+}
+
+.settings-brand-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--settings-primary, var(--red)) 35%, var(--border));
+  border-radius: 14px;
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--settings-primary, var(--red)) 22%, transparent), transparent 60%),
+    rgba(255, 255, 255, 0.02);
+}
+
+.settings-mark {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  color: #211900;
+  background: var(--settings-secondary, var(--gold));
+  font-size: 0.95rem;
+  font-weight: 950;
+}
+
+.settings-brand-preview strong,
+.settings-brand-preview small {
+  display: block;
+}
+
+.settings-brand-preview strong {
+  font-size: 0.92rem;
+}
+
+.settings-brand-preview small {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+.settings-saved {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  color: var(--green);
+  font-size: 0.72rem;
+  font-style: normal;
+  font-weight: 850;
+}
+
+.settings-grid {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  overflow: auto;
+  align-content: start;
+}
+
+.settings-card {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  padding: 14px;
+}
+
+.settings-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.settings-form-grid label {
+  display: grid;
+  gap: 6px;
+}
+
+.settings-form-grid label > span {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 850;
+  text-transform: uppercase;
+}
+
+.settings-form-grid input:not([type='checkbox']),
+.settings-form-grid select {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  color: var(--text);
+  background: rgba(5, 10, 18, 0.62);
+  font: inherit;
+  font-size: 0.78rem;
+}
+
+.settings-form-grid input[type='color'] {
+  padding: 4px;
+  height: 46px;
+  cursor: pointer;
+}
+
+.settings-form-grid .field-wide {
+  grid-column: 1 / -1;
+}
+
+.settings-check {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 10px;
+}
+
+.settings-check span {
+  text-transform: none !important;
+  color: var(--text) !important;
+  font-size: 0.78rem !important;
+  font-weight: 750 !important;
+}
+
+.settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.settings-empty {
+  padding: 24px;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.settings-empty h2 {
+  margin: 0;
+}
+
+.settings-empty p {
+  margin: 0;
+  color: var(--muted);
+  max-width: 36rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+  .settings-hero,
+  .settings-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .settings-workspace {
+    height: auto;
+    grid-template-rows: auto auto auto;
+  }
+
+  .settings-form-grid {
+    grid-template-columns: 1fr;
+  }
+}

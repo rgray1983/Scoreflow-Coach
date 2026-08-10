@@ -618,6 +618,17 @@ export default function LiveMatchPage() {
           events={scheduledEvents}
           players={players.map((player) => ({ ...player, photoUrl: player.photoUrl ?? '' }))}
           completedMatches={teamMatches.filter((item) => item.status === 'completed')}
+          defaults={
+            workspace.activeTeam
+              ? {
+                  defaultMatchFormat: workspace.activeTeam.defaultMatchFormat,
+                  defaultRegularSetTarget: workspace.activeTeam.defaultRegularSetTarget,
+                  defaultDecidingSetTarget: workspace.activeTeam.defaultDecidingSetTarget,
+                  defaultWinByTwo: workspace.activeTeam.defaultWinByTwo,
+                  defaultInitialServe: workspace.activeTeam.defaultInitialServe
+                }
+              : undefined
+          }
           onCancel={() => navigate('/')}
           onStart={startConfiguredMatch}
           onReopen={reopenMatch}

@@ -70,7 +70,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--gold); outline-
 .nav-icon { font-size: 1.05rem; line-height: 1; }
 .nav-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: .62rem; font-weight: 800; letter-spacing: .02em; }
 .sidebar-footer { width: 100%; display: grid; place-items: center; gap: 7px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); text-align: center; }
-.sidebar-footer > div { display: none; }
+.sidebar-footer-link { width: 100%; display: grid; place-items: center; gap: 7px; color: inherit; text-decoration: none; }
+.sidebar-footer-link > div { display: none; }
 .avatar, .profile-button { display: grid; place-items: center; border-radius: 50%; background: linear-gradient(145deg, #343944, #1d2028); border: 1px solid var(--border-strong); font-weight: 900; }
 .avatar { width: 36px; height: 36px; font-size: .72rem; }
 
@@ -378,8 +379,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--gold); outline-
   .brand-copy span { margin-top: 2px; color: var(--muted); font-size: .6rem; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
   .nav-item { min-height: 46px; grid-template-columns: 28px minmax(0,1fr); place-items: center start; padding: 8px 10px; }
   .nav-label { font-size: .72rem; }
-  .sidebar-footer { grid-template-columns: 36px minmax(0,1fr); place-items: center start; text-align: left; }
-  .sidebar-footer > div { display: block; min-width: 0; }
+  .sidebar-footer { grid-template-columns: 1fr; place-items: stretch; text-align: left; }
+  .sidebar-footer-link { grid-template-columns: 36px minmax(0,1fr); place-items: center start; text-align: left; }
+  .sidebar-footer-link > div { display: block; min-width: 0; }
   .sidebar-footer strong, .sidebar-footer small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sidebar-footer strong { font-size: .72rem; }
   .sidebar-footer small { margin-top: 2px; color: var(--muted); font-size: .6rem; }
@@ -397,8 +399,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--gold); outline-
   .brand-copy span { margin-top: 2px; color: var(--muted); font-size: .62rem; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
   .nav-item { min-height: 46px; grid-template-columns: 30px minmax(0,1fr); place-items: center start; padding: 8px 10px; }
   .nav-label { font-size: .75rem; }
-  .sidebar-footer { grid-template-columns: 36px minmax(0,1fr); place-items: center start; text-align: left; }
-  .sidebar-footer > div { display: block; }
+  .sidebar-footer { grid-template-columns: 1fr; place-items: stretch; text-align: left; }
+  .sidebar-footer-link { grid-template-columns: 36px minmax(0,1fr); place-items: center start; text-align: left; }
+  .sidebar-footer-link > div { display: block; }
   .sidebar-footer strong, .sidebar-footer small { display: block; }
   .sidebar-footer small { color: var(--muted); font-size: .62rem; }
   .menu-backdrop { position: fixed; inset: 0; z-index: 40; display: block; border: 0; background: rgba(0,0,0,.62); backdrop-filter: blur(4px); }

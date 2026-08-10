@@ -13,6 +13,7 @@ import TeamModePage from './pages/TeamModePage';
 import PreparePage from './pages/PreparePage';
 import ReviewPage from './pages/ReviewPage';
 import MatchSummaryPage from './pages/MatchSummaryPage';
+import SettingsPage from './pages/SettingsPage';
 
 function PlaceholderPage({ title, summary }: { title: string; summary: string }) {
   return (
@@ -60,11 +61,13 @@ function App() {
           ))}
         </nav>
         <div className="sidebar-footer">
-          <span className="avatar">RG</span>
-          <div>
-            <strong>Richie</strong>
-            <small>Head Coach</small>
-          </div>
+          <NavLink className="sidebar-footer-link" to="/settings" aria-label="Open settings">
+            <span className="avatar">RG</span>
+            <div>
+              <strong>Richie</strong>
+              <small>Settings & defaults</small>
+            </div>
+          </NavLink>
         </div>
       </aside>
 
@@ -112,10 +115,7 @@ function App() {
               path="/reports"
               element={<PlaceholderPage title="Reports" summary="Reports will read permanent match events once Live Match lifecycle persistence lands. Use Review for the coaching loop until then." />}
             />
-            <Route
-              path="/settings"
-              element={<PlaceholderPage title="Settings" summary="Branding and defaults land in Phase 6. Program setup stays under Team → Program for now." />}
-            />
+            <Route path="/settings" element={<SettingsPage />} />
             <Route path="*" element={<Navigate replace to="/" />} />
           </Routes>
         </div>
