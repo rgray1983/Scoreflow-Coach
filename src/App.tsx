@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { coachModes, pageTitleForPath } from './navigation';
 import { useWorkspace } from './context/WorkspaceContext';
+import AppStatusBar, { ConnectionPill } from './components/AppStatusBar';
 import SchedulePage from './pages/SchedulePage';
 import PracticePage from './pages/PracticePage';
 import TeamsPage from './pages/TeamsPage';
@@ -34,9 +35,24 @@ function App() {
 
   return (
     <div className={`app-shell${isLiveMatch ? ' is-live-match' : ''}${isRotationStudio ? ' is-rotation-studio' : ''}`}>
+      <a
+        className="skip-link"
+        href="#main-content"
+        onClick={(event) => {
+          event.preventDefault();
+          const main = document.getElementById('main-content');
+          main?.focus();
+          main?.scrollIntoView();
+        }}
+      >
+        Skip to main content
+      </a>
+      <AppStatusBar />
       <aside className={`sidebar${isMenuOpen ? ' is-open' : ''}`} aria-label="Primary navigation">
         <div className="brand">
-          <div className="brand-mark" aria-hidden="true"><span>S</span></div>
+          <div className="brand-mark" aria-hidden="true">
+            <span>S</span>
+          </div>
           <div className="brand-copy">
             <strong>ScoreFlow</strong>
             <span>Coach</span>
@@ -51,7 +67,9 @@ function App() {
               to={mode.path}
               title={mode.label}
             >
-              <span className="nav-icon" aria-hidden="true">{mode.icon}</span>
+              <span className="nav-icon" aria-hidden="true">
+                {mode.icon}
+              </span>
               <span className="nav-label">{mode.label}</span>
             </NavLink>
           ))}
@@ -73,7 +91,7 @@ function App() {
         <button className="menu-backdrop" type="button" aria-label="Close navigation" onClick={() => setIsMenuOpen(false)} />
       )}
 
-      <main className="main-content">
+      <main className="main-content" id="main-content" tabIndex={-1}>
         <header className="topbar">
           <button
             className="menu-button"
@@ -89,12 +107,11 @@ function App() {
             <h1>{pageTitle}</h1>
           </div>
           <div className="topbar-actions">
-            <button className="icon-button" type="button" aria-label="Search">⌕</button>
-            <button className="icon-button notification-button" type="button" aria-label="Notifications">●</button>
+            <ConnectionPill />
             <NavLink
               className={`profile-button${coach.photoUrl ? ' has-photo' : ''}`}
-              to="/settings#coach"
-              aria-label={`${coach.displayName} settings`}
+              to="/settings#device"
+              aria-label={`${coach.displayName} device settings`}
             >
               {coach.photoUrl ? <img src={coach.photoUrl} alt="" /> : coach.initials}
             </NavLink>

@@ -35,7 +35,8 @@ Unique surfaces that must stay elevated:
 | 8 | Tryouts — sessions, evaluation, roster conversion | This PR |
 | 9 | Team Portal — coach preview, privacy, share pack | This PR |
 | 10 | Match Trends — side-out, serving runs, rotations | This PR |
-| Later | Hosted parent login, heat maps / AI / video, public QR, PWA polish | Deferred |
+| 11 | PWA polish, offline awareness, a11y, release readiness | This PR |
+| Later | Hosted parent login, heat maps / AI / video, public QR, cloud sync | Deferred |
 
 ---
 
@@ -306,5 +307,18 @@ Phase 1 only ensures Live remains reachable as a primary mode and that Today can
 - [x] Insight chips + rotation differentials + match trend lines
 - [x] Review hub + Match Summary entry points
 - [x] Docs: Match Trends feature, ROADMAP, blueprint, routing, PR note
+- [x] Typecheck + build green on feature branch
+- [x] Draft PR (do not merge until approved)
+
+---
+
+## Phase 11 implementation checklist
+
+- [x] PWA icons + polished manifest / HTML meta
+- [x] Online/offline pill + offline banner
+- [x] Service worker update prompt (Reload / Later)
+- [x] Skip link + focus-visible polish
+- [x] Settings Device & release: install, export/import backup
+- [x] Docs: PWA feature, ROADMAP, blueprint, PR note
 - [x] Typecheck + build green on feature branch
 - [x] Draft PR (do not merge until approved)
