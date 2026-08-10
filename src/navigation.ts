@@ -50,7 +50,11 @@ export const coachModes: readonly CoachMode[] = [
     label: 'Review',
     icon: '▥',
     title: 'Review',
-    match: (pathname) => pathname === '/review' || pathname.startsWith('/review/') || pathname === '/reports'
+    match: (pathname) =>
+      pathname === '/review' ||
+      pathname.startsWith('/review/') ||
+      pathname === '/reports' ||
+      pathname === '/trends'
   }
 ] as const;
 
@@ -72,6 +76,7 @@ export function pageTitleForPath(pathname: string): string {
     '/practice': 'Practice',
     '/rotations': 'Rotation Studio',
     '/reports': 'Reports',
+    '/trends': 'Trends',
     '/live-match': 'Live Match',
     '/review': 'Review'
   };

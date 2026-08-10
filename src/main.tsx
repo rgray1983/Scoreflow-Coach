@@ -27,6 +27,7 @@ import './settings.css';
 import './reports.css';
 import './tryouts.css';
 import './portal.css';
+import './trends.css';
 
 try {
   registerSW({ immediate: true });

@@ -17,6 +17,7 @@ If yes, update the relevant documentation before implementation so the feature d
 - `Features/Reports.md` — season rollup from permanent match events
 - `Features/Tryouts.md` — tryout sessions, evaluation, roster conversion
 - `Features/Team Portal.md` — parent/player preview and privacy
+- `Features/Match Trends.md` — side-out, serving runs, rotation differentials
 - `Vision/` — product direction, milestones, and future ideas
 - `Architecture/` — data model, Firebase, routing, authentication, and system boundaries
 - `UI/` — design system and shared component rules
