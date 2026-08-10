@@ -81,6 +81,8 @@ function emptyPlayerStats(playerId: string, name: string, number: string): Playe
   };
 }
 
+export { emptyPlayerStats };
+
 function actionFromLabel(label: string): StatActionName | null {
   const parts = label.split('·');
   const action = (parts[parts.length - 1] ?? '').trim();

@@ -8,7 +8,7 @@ import {
 import { slugFilename } from './download';
 
 export const MATCH_CARD_WIDTH = 1080;
-export const MATCH_CARD_HEIGHT = 1350;
+export const MATCH_CARD_HEIGHT = 1420;
 
 export type MatchResultCardInput = {
   teamName: string;
@@ -212,35 +212,38 @@ export function drawMatchResultCard(
     ctx.fillText(value, x + 14, chipY + 84);
   });
 
-  // Leaders
-  let y = chipY + 160;
+  // Players — starting six + anyone with tagged touches (not a top-5 cap)
+  let y = chipY + 150;
   ctx.fillStyle = 'rgba(255,255,255,0.5)';
   ctx.font = '700 22px system-ui, -apple-system, Segoe UI, sans-serif';
-  ctx.fillText('TOP TOUCHES', pad, y);
-  y += 24;
+  ctx.fillText('PLAYERS', pad, y);
+  y += 20;
 
-  const top = leaders.slice(0, 5);
-  if (top.length === 0) {
+  const roster = leaders.slice(0, 8);
+  const rowH = roster.length > 6 ? 62 : 70;
+  const rowGap = roster.length > 6 ? 70 : 78;
+  if (roster.length === 0) {
     ctx.fillStyle = 'rgba(255,255,255,0.45)';
     ctx.font = '600 26px system-ui, -apple-system, Segoe UI, sans-serif';
-    ctx.fillText('No player stats tagged yet', pad, y + 40);
+    ctx.fillText('No players on this match yet', pad, y + 40);
   } else {
-    top.forEach((player, index) => {
-      const rowY = y + index * 88;
-      roundRect(ctx, pad, rowY, MATCH_CARD_WIDTH - pad * 2, 76, 16);
+    roster.forEach((player, index) => {
+      const rowY = y + index * rowGap;
+      roundRect(ctx, pad, rowY, MATCH_CARD_WIDTH - pad * 2, rowH, 14);
       ctx.fillStyle = 'rgba(255,255,255,0.035)';
       ctx.fill();
       ctx.strokeStyle = 'rgba(255,255,255,0.1)';
       ctx.stroke();
       ctx.fillStyle = '#fff';
-      ctx.font = '700 28px system-ui, -apple-system, Segoe UI, sans-serif';
+      ctx.font = '700 26px system-ui, -apple-system, Segoe UI, sans-serif';
       const name = `#${player.number} ${player.name}`;
-      ctx.fillText(truncate(ctx, name, 520), pad + 24, rowY + 48);
+      const textY = rowY + Math.round(rowH * 0.62);
+      ctx.fillText(truncate(ctx, name, 500), pad + 22, textY);
       const line = `${player.kills}K · ${player.aces}A · ${player.digs}D · ${player.soloBlocks + player.blockTouches}B`;
       ctx.fillStyle = 'rgba(255,255,255,0.7)';
-      ctx.font = '700 24px system-ui, -apple-system, Segoe UI, sans-serif';
+      ctx.font = '700 22px system-ui, -apple-system, Segoe UI, sans-serif';
       const lw = ctx.measureText(line).width;
-      ctx.fillText(line, MATCH_CARD_WIDTH - pad - 24 - lw, rowY + 48);
+      ctx.fillText(line, MATCH_CARD_WIDTH - pad - 22 - lw, textY);
     });
   }
 

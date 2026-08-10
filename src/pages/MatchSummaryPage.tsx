@@ -13,7 +13,9 @@ import {
   buildMatchTotals,
   buildPlayerStats,
   buildPracticeFocus,
-  setScoreline
+  emptyPlayerStats,
+  setScoreline,
+  type PlayerMatchStats
 } from '../features/match-summary';
 import { practiceHandoffPath } from '../features/practice';
 import { formatDate, formatTime } from '../lib/dateFormat';
@@ -52,6 +54,24 @@ export default function MatchSummaryPage() {
     () => (match ? buildPlayerStats(match.events ?? [], workspace.players, jerseyByPlayerId) : []),
     [match, workspace.players, jerseyByPlayerId]
   );
+  const cardPlayers = useMemo(() => {
+    if (!match) return [] as PlayerMatchStats[];
+    const byId = new Map(playerStats.map((row) => [row.playerId, row]));
+    const ensure = (playerId: string) => {
+      if (!playerId || byId.has(playerId)) return;
+      const player = workspace.players.find((item) => item.id === playerId);
+      const name = player
+        ? `${player.preferredName || player.firstName} ${player.lastName}`.trim()
+        : 'Player';
+      byId.set(playerId, emptyPlayerStats(playerId, name, jerseyByPlayerId[playerId] || '—'));
+    };
+    for (const playerId of match.startingPlayerIds ?? []) ensure(playerId);
+    if (match.liberoPlayerId) ensure(match.liberoPlayerId);
+    for (const playerId of match.runtime?.courtIds ?? []) ensure(playerId);
+    return [...byId.values()].sort(
+      (a, b) => b.totalTouches - a.totalTouches || b.kills - a.kills || a.name.localeCompare(b.name)
+    );
+  }, [match, playerStats, workspace.players, jerseyByPlayerId]);
   const totals = useMemo(
     () => (match ? buildMatchTotals(match.events ?? [], match.sets ?? []) : buildMatchTotals([], [])),
     [match]
@@ -92,11 +112,11 @@ export default function MatchSummaryPage() {
       setsFor: score.home,
       setsAgainst: score.away,
       totals,
-      leaders: playerStats,
+      leaders: cardPlayers,
       dateLabel,
       venueLabel
     };
-  }, [match, teamName, seasonName, accent, score.home, score.away, totals, playerStats, dateLabel, venueLabel]);
+  }, [match, teamName, seasonName, accent, score.home, score.away, totals, cardPlayers, dateLabel, venueLabel]);
 
   useEffect(() => {
     if (!cardInput || !cardCanvasRef.current) return;
