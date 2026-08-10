@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import ContextBar from '../components/ContextBar';
 import { useWorkspace } from '../context/WorkspaceContext';
@@ -7,6 +7,10 @@ import {
   buildOpponentsCsv,
   downloadCsv,
   downloadSeasonExportPack,
+  drawSeasonReportCard,
+  REPORT_CARD_HEIGHT,
+  REPORT_CARD_WIDTH,
+  saveSeasonReportCard,
   slugFilename
 } from '../features/exports';
 import {
@@ -24,6 +28,8 @@ export default function ReportsPage() {
   const season = workspace.activeSeason;
   const [copied, setCopied] = useState(false);
   const [exported, setExported] = useState(false);
+  const [imageFlash, setImageFlash] = useState<string | null>(null);
+  const cardCanvasRef = useRef<HTMLCanvasElement>(null);
 
   const jerseyByPlayerId = useMemo(() => {
     const map: Record<string, string> = {};
@@ -49,6 +55,22 @@ export default function ReportsPage() {
 
   const accent = team?.primaryColor ?? '#ef3340';
   const recordLabel = `${report.wins}–${report.losses}`;
+
+  const cardInput = useMemo(() => {
+    if (!team || !season) return null;
+    return {
+      teamName: team.name,
+      seasonName: season.name,
+      accent,
+      report,
+      opponents
+    };
+  }, [team, season, accent, report, opponents]);
+
+  useEffect(() => {
+    if (!cardInput || report.matchCount === 0 || !cardCanvasRef.current) return;
+    drawSeasonReportCard(cardInput, cardCanvasRef.current);
+  }, [cardInput, report.matchCount]);
 
   async function copyBrief() {
     if (!team || !season) return;
@@ -81,8 +103,17 @@ export default function ReportsPage() {
     window.setTimeout(() => setExported(false), 1800);
   }
 
-  function printReport() {
-    window.print();
+  async function saveImage() {
+    if (!cardInput || report.matchCount === 0) return;
+    try {
+      const result = await saveSeasonReportCard(cardInput);
+      setImageFlash(result === 'shared' ? 'Shared' : 'Saved image');
+      window.setTimeout(() => setImageFlash(null), 1800);
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      setImageFlash('Could not save');
+      window.setTimeout(() => setImageFlash(null), 1800);
+    }
   }
 
   if (!team || !season) {
@@ -128,10 +159,10 @@ export default function ReportsPage() {
             <button
               className="button button-quiet"
               type="button"
-              onClick={printReport}
+              onClick={saveImage}
               disabled={report.matchCount === 0}
             >
-              Print / PDF
+              {imageFlash ?? 'Save image'}
             </button>
             <button className="button button-quiet" type="button" onClick={copyBrief} disabled={report.matchCount === 0}>
               {copied ? 'Copied brief' : 'Copy season brief'}
@@ -162,8 +193,8 @@ export default function ReportsPage() {
         <section className="panel reports-empty">
           <h3>No completed matches yet</h3>
           <p>
-            Finish a Live Match to build season totals, opponent head-to-heads, CSV export, and a
-            copyable brief from permanent events.
+            Finish a Live Match to build season totals, opponent head-to-heads, CSV export, a
+            shareable report image, and a copyable brief from permanent events.
           </p>
           <NavLink className="button button-primary" to="/live-match">
             Enter Match Mode
@@ -171,6 +202,31 @@ export default function ReportsPage() {
         </section>
       ) : (
         <>
+          <section className="panel reports-card reports-share-card" aria-label="Season report image">
+            <div className="panel-heading compact">
+              <div>
+                <p className="eyebrow">Share</p>
+                <h3>Season report card</h3>
+              </div>
+              <button className="button button-quiet" type="button" onClick={saveImage}>
+                {imageFlash ?? 'Save image'}
+              </button>
+            </div>
+            <p className="reports-muted">
+              One visual snapshot for Messages, Photos, or AirDrop. On mobile, Save image opens the
+              share sheet when available.
+            </p>
+            <div className="reports-card-preview">
+              <canvas
+                ref={cardCanvasRef}
+                className="reports-card-canvas"
+                width={REPORT_CARD_WIDTH}
+                height={REPORT_CARD_HEIGHT}
+                aria-label={`${team.name} season report card`}
+              />
+            </div>
+          </section>
+
           <section className="reports-metrics" aria-label="Season team totals">
             <Metric label="Kills" value={report.totals.kills} />
             <Metric label="Attack err" value={report.totals.attackErrors} />

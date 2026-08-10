@@ -18,7 +18,7 @@ Season Reports roll up permanent Live Match events into a coach-readable record,
 - Season player stat sheet (MP, K, AE, Att%, Ace, SE, Dig, Blk, Ast, Pass avg)
 - Copyable season brief for chalk talk / group texts
 - CSV export pack (totals / matches / players / opponents)
-- Print / PDF via browser print stylesheet
+- Shareable season report card image (Save image / native share when available)
 - Opponent head-to-head comparisons (record, sets, event totals)
 
 ## Data sources
@@ -34,12 +34,11 @@ Season Reports roll up permanent Live Match events into a coach-readable record,
 - Score and stats stay independent; reports aggregate both
 - Keep the first viewport record-first, not a SaaS analytics wall
 - No shadow reporting store
-- Local downloads only for CSV; print uses the on-screen report
+- Local downloads / share only; image export preferred over print for mobile/iPad
 
 ## Later
 
 - Hosted share links / email delivery
-- True PDF generation library
+- Per-match result cards from Match Summary
 - Rotation efficiency by opponent
 - Practice / attendance reports
-- Shareable graphic result cards

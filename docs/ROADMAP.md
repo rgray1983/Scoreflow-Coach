@@ -123,7 +123,7 @@ Canonical screen plan: `docs/REDESIGN_BLUEPRINT.md`.
 ### Next — Exports & opponent comparisons (Phase 12)
 
 - CSV export pack from Season Reports
-- Print / PDF via browser print stylesheet
+- Shareable season report image (Save image / share sheet)
 - Opponent head-to-head rollups on Reports
 
 ### Later

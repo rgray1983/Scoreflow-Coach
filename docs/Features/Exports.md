@@ -2,11 +2,11 @@
 
 ## Purpose
 
-Give coaches a local way to take season Reports off-device (CSV + print/PDF) and compare completed matches by opponent — without cloud sync or AI.
+Give coaches a local way to take season Reports off-device (CSV + shareable image) and compare completed matches by opponent — without cloud sync or AI.
 
 ## Route
 
-`/reports` (Review mode) — Export CSV, Print / PDF, Opponent comparisons
+`/reports` (Review mode) — Export CSV, Save image, Opponent comparisons
 
 ## Phase 12 scope
 
@@ -15,7 +15,9 @@ Give coaches a local way to take season Reports off-device (CSV + print/PDF) and
   - matches
   - players
   - opponents (head-to-head rollup)
-- Print / PDF via browser print stylesheet (chrome hidden)
+- Shareable **season report card** PNG (canvas-drawn)
+  - Preview on Reports
+  - **Save image** uses the native share sheet when available; otherwise downloads PNG
 - Opponent comparisons list on Reports (record, sets, key event totals, last played)
 
 ## Data sources
@@ -25,14 +27,14 @@ Give coaches a local way to take season Reports off-device (CSV + print/PDF) and
 
 ## Principles
 
-- Local-first downloads only
-- Print uses existing Reports layout (no separate PDF library yet)
+- Local-first downloads / share only
+- Mobile/iPad first: image share beats print dialogs
 - Opponent keys are trimmed opponent names from completed matches
 - Stay on Reports; do not invent a second analytics surface
 
 ## Out of scope
 
 - Hosted share links / email delivery
-- True PDF generation library
+- Browser print / PDF generation
 - Cloud sync of exports
 - Heat maps / AI scouting narratives
