@@ -12,7 +12,7 @@ See `docs/AUDIT_2026-08-05.md` for the full status matrix.
 5. Rotation Studio polish as formation-sequence creator (Phase 4)
 6. Practice linked to match pain points (Phase 5)
 7. Settings / branding / defaults (Phase 6)
-8. Reports from permanent match events
+8. Reports from permanent match events (Phase 7)
 9. Tryouts, Team Portal, advanced analytics (later)
 10. Final PWA polish, offline behavior, accessibility, and release readiness
 
@@ -50,12 +50,6 @@ Canonical screen plan: `docs/REDESIGN_BLUEPRINT.md`.
 - Libero replacement workflow separate from subs
 - Schedule event completion + reopen completed match
 
-### Done — Phase 3 Match Summary
-
-- `/review/match/:matchId` with final score, sets, stats, timeline, coach notes
-- Practice focus chips from permanent events
-- Live Match Save & open Summary; Review hub wiring
-
 ### Done — Phase 1 IA + Today Hub
 
 - Primary nav collapsed to Today / Team / Prepare / Live / Review
@@ -79,20 +73,28 @@ Canonical screen plan: `docs/REDESIGN_BLUEPRINT.md`.
 - Pain-point drill mapping (serve / receive / attack / defense)
 - Review hub CTAs carry the same match context
 
-### Next — Settings / branding / defaults (Phase 6)
+### Done — Phase 6 Settings / branding / defaults
 
-- Per-team branding editor (colors, home court, abbreviation)
+- Per-team branding editor (colors, home court, abbreviation, logo)
 - Match defaults (format, set targets, serve, win-by-two)
 - Default rotation system for new plans
+- Coach profile for shell identity
 - Settings route + shell footer entry
+
+### Next — Reports from permanent match events (Phase 7)
+
+- Season record + team totals from completed matches
+- Match log into Match Summary
+- Player season sheet + touch leaders
+- Copyable season brief
 
 ### Later
 
-- Reports and season analytics
 - Tryouts (QR signup → evaluation → convert to player)
 - Team portal sharing
 - Offline sync engine
 - Advanced analytics and AI assists
+- PDF / CSV exports and opponent comparisons
 
 ## Design constraints that stay fixed
 

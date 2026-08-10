@@ -37,6 +37,7 @@ export default function ReviewPage() {
               <NavLink className="button button-primary" to="/live-match">Play a match</NavLink>
             )}
             <NavLink className="button button-quiet" to={latest ? practiceHandoffPath(latest.id) : '/practice'}>Practice focus</NavLink>
+            <NavLink className="button button-quiet" to="/reports">Season report</NavLink>
           </div>
         </div>
         <div className="mode-metric-strip" aria-label="Review snapshot">
@@ -123,8 +124,8 @@ export default function ReviewPage() {
             <NavLink className="mode-destination tone-blue" to="/reports">
               <span className="mode-destination-icon" aria-hidden="true">▥</span>
               <span>
-                <strong>Reports</strong>
-                <small>Season reports come later — summary is the match truth now</small>
+                <strong>Season report</strong>
+                <small>Record, leaders, and stat sheet from permanent match events</small>
               </span>
               <span className="arrow" aria-hidden="true">›</span>
             </NavLink>
