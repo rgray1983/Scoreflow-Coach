@@ -23,6 +23,7 @@ Primary coach modes (sidebar + mobile):
 | Rotation Studio | `/rotations` | Prepare (fullscreen shell) |
 | Match Summary | `/review/match/:matchId` | Review |
 | Reports | `/reports` | Review |
+| Trends | `/trends` | Review |
 
 ## Fullscreen shells
 

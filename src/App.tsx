@@ -19,6 +19,7 @@ import SettingsPage from './pages/SettingsPage';
 import TryoutsPage from './pages/TryoutsPage';
 import TryoutSessionPage from './pages/TryoutSessionPage';
 import PortalPage from './pages/PortalPage';
+import TrendsPage from './pages/TrendsPage';
 
 function App() {
   const workspace = useWorkspace();
@@ -115,6 +116,7 @@ function App() {
             <Route path="/live-match" element={<LiveMatchPage />} />
             <Route path="/rotations" element={<RotationPage />} />
             <Route path="/reports" element={<ReportsPage />} />
+            <Route path="/trends" element={<TrendsPage />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/tryouts" element={<TryoutsPage />} />
             <Route path="/tryouts/:sessionId" element={<TryoutSessionPage />} />

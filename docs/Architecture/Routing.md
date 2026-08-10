@@ -24,6 +24,7 @@
 | Rotation Studio | `/rotations` | Prepare |
 | Match Summary | `/review/match/:matchId` | Review |
 | Reports | `/reports` | Review |
+| Trends | `/trends` | Review |
 | Tryouts | `/tryouts`, `/tryouts/:sessionId` | Team |
 | Team Portal | `/portal` | Team |
 

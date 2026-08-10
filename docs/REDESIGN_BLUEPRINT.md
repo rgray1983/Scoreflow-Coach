@@ -34,7 +34,8 @@ Unique surfaces that must stay elevated:
 | 7 | Reports from permanent match events | This PR |
 | 8 | Tryouts — sessions, evaluation, roster conversion | This PR |
 | 9 | Team Portal — coach preview, privacy, share pack | This PR |
-| Later | Hosted parent login, advanced analytics / AI / video, public QR registration | Deferred |
+| 10 | Match Trends — side-out, serving runs, rotations | This PR |
+| Later | Hosted parent login, heat maps / AI / video, public QR, PWA polish | Deferred |
 
 ---
 
@@ -164,11 +165,13 @@ Phase 1 only ensures Live remains reachable as a primary mode and that Today can
 |---|---|---|
 | Match Summary | Final score, sets, key stats, timeline, coach notes | Phase 3 (this PR) |
 | Reports | Season record, leaders, player sheet from permanent events | Phase 7 |
-| Trends | Side-out, serving runs, rotation performance | Later |
+| Trends | Side-out, serving runs, rotation performance | Phase 10 |
 
 **Phase 3:** Dedicated Match Summary route reads permanent `MatchRecord` sets/events, surfaces practice focus, and remains the post-match handoff from Live.
 
 **Phase 7:** `/reports` season rollup reuses Match Summary aggregators — no shadow reporting database.
+
+**Phase 10:** `/trends` derives side-out, serving runs, and rotation differentials from permanent score/rotation events.
 
 ---
 
@@ -291,5 +294,17 @@ Phase 1 only ensures Live remains reachable as a primary mode and that Today can
 - [x] Roster focus: Show / Hide from portal
 - [x] Team hub entry + nav highlighting
 - [x] Docs: Team Portal feature, ROADMAP, blueprint, routing, PR note
+- [x] Typecheck + build green on feature branch
+- [x] Draft PR (do not merge until approved)
+
+---
+
+## Phase 10 implementation checklist
+
+- [x] `src/features/trends/` side-out / serve-run / rotation analyzers
+- [x] `/trends` Review surface
+- [x] Insight chips + rotation differentials + match trend lines
+- [x] Review hub + Match Summary entry points
+- [x] Docs: Match Trends feature, ROADMAP, blueprint, routing, PR note
 - [x] Typecheck + build green on feature branch
 - [x] Draft PR (do not merge until approved)

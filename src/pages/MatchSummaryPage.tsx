@@ -75,6 +75,7 @@ export default function MatchSummaryPage() {
             <NavLink className="button button-primary" to={`/live-match?reopen=${summaryMatch.id}`}>Reopen match</NavLink>
             <NavLink className="button button-quiet" to={practiceHandoffPath(summaryMatch.id)}>Send to practice</NavLink>
             <NavLink className="button button-quiet" to="/reports">Season report</NavLink>
+            <NavLink className="button button-quiet" to="/trends">Trends</NavLink>
             <NavLink className="button button-quiet" to="/review">Back to Review</NavLink>
           </div>
         </div>

@@ -15,8 +15,9 @@ See `docs/AUDIT_2026-08-05.md` for the full status matrix.
 8. Reports from permanent match events (Phase 7)
 9. Tryouts — sessions, evaluation, roster conversion (Phase 8)
 10. Team Portal — coach preview, privacy, share pack (Phase 9)
-11. Advanced analytics / AI / video (later)
-12. Final PWA polish, offline sync engine, accessibility, and release readiness
+11. Match Trends — side-out, serving runs, rotations (Phase 10)
+12. Advanced analytics / AI / video (later)
+13. Final PWA polish, offline sync engine, accessibility, and release readiness
 
 Canonical screen plan: `docs/REDESIGN_BLUEPRINT.md`.
 
@@ -97,20 +98,27 @@ Canonical screen plan: `docs/REDESIGN_BLUEPRINT.md`.
 - Accept / waitlist / decline
 - Accept & add to roster (Player + membership)
 
-### Next — Team Portal (Phase 9)
+### Done — Phase 9 Team Portal
 
 - Coach preview of parent/player read-only snapshot
 - Share controls + portal intro
 - Per-player portal visibility on Roster
 - Copyable portal pack
 
+### Next — Match Trends (Phase 10)
+
+- Side-out conversion from permanent score events
+- Serving runs + rotation point differentials
+- Insight chips and per-match trend lines
+
 ### Later
 
 - Hosted parent/player login and auth
 - Public QR registration + hosted forms
 - Offline sync engine
-- Advanced analytics and AI assists
+- Heat maps / AI / video analytics
 - PDF / CSV exports and opponent comparisons
+- Final PWA polish, offline, a11y, release readiness
 
 ## Design constraints that stay fixed
 
