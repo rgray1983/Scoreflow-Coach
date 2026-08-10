@@ -1,10 +1,9 @@
 .settings-workspace {
-  height: 100%;
-  min-height: 0;
+  min-height: 100%;
   display: grid;
-  grid-template-rows: auto auto auto minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto;
   gap: 10px;
-  overflow: auto;
+  overflow: visible;
 }
 
 .settings-hero {
@@ -79,11 +78,10 @@
 }
 
 .settings-grid {
-  min-height: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-  overflow: auto;
+  overflow: visible;
   align-content: start;
 }
 
@@ -180,11 +178,6 @@
 }
 
 @media (max-width: 700px) {
-  .settings-workspace {
-    height: auto;
-    grid-template-rows: auto auto auto;
-  }
-
   .settings-form-grid {
     grid-template-columns: 1fr;
   }
@@ -199,15 +192,17 @@
 .team-mark-clear{position:absolute;left:50%;bottom:-28px;transform:translateX(-50%);border:0;background:transparent;color:var(--muted);font-size:.58rem;font-weight:800;white-space:nowrap;text-decoration:underline}
 .settings-mark.team-mark{width:56px;height:56px}
 .settings-media-error{margin:0;color:#f0c84c;font-size:.72rem}
-.settings-coach-card{grid-column:1/-1}
+.settings-coach-card{grid-column:1/-1;overflow:visible}
 .settings-coach-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}
 .settings-coach-avatar{position:relative;width:72px;height:72px;border:1px solid var(--border-strong);border-radius:50%;overflow:visible;color:#fff;background:linear-gradient(145deg,#343944,#1d2028);display:grid;place-items:center;font-size:1rem;font-weight:950;padding:0}
 .settings-coach-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .settings-coach-avatar i{position:absolute;right:-4px;bottom:-4px;width:24px;height:24px;border:2px solid #06101d;border-radius:50%;color:#fff;background:var(--red);font-style:normal;font-weight:900;display:grid;place-items:center;font-size:.9rem}
 .settings-coach-fields{align-items:end}
-.settings-initials-field{max-width:7.5rem}
-.settings-coach-inline-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:42px}
+.settings-coach-actions-row{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:end;gap:12px}
+.settings-initials-field{flex:0 0 4.75rem;width:4.75rem;max-width:4.75rem}
+.settings-initials-field input{text-align:center;letter-spacing:.06em}
+.settings-coach-inline-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:42px;flex:1 1 auto}
 @media(max-width:700px){
   .settings-coach-row{grid-template-columns:1fr}
-  .settings-initials-field{max-width:none}
+  .settings-initials-field{flex-basis:5.5rem;width:5.5rem;max-width:5.5rem}
 }

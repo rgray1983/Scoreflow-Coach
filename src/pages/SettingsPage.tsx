@@ -379,31 +379,33 @@ export default function SettingsPage() {
                 <span>Title</span>
                 <input value={coachTitle} onChange={(event) => setCoachTitle(event.target.value)} />
               </label>
-              <label className="settings-initials-field">
-                <span>Initials</span>
-                <input
-                  value={coachInitials}
-                  maxLength={3}
-                  onChange={(event) => setCoachInitials(event.target.value.toUpperCase())}
-                />
-              </label>
-              <div className="settings-coach-inline-actions">
-                <button className="button button-primary" type="submit">
-                  Save coach profile
-                </button>
-                {coachPhoto && (
-                  <button
-                    className="button button-quiet"
-                    type="button"
-                    onClick={() => {
-                      setCoachPhoto('');
-                      workspace.updateCoachProfile({ photoUrl: '' });
-                      showSaved();
-                    }}
-                  >
-                    Remove photo
+              <div className="settings-coach-actions-row">
+                <label className="settings-initials-field">
+                  <span>Initials</span>
+                  <input
+                    value={coachInitials}
+                    maxLength={3}
+                    onChange={(event) => setCoachInitials(event.target.value.toUpperCase())}
+                  />
+                </label>
+                <div className="settings-coach-inline-actions">
+                  <button className="button button-primary" type="submit">
+                    Save coach profile
                   </button>
-                )}
+                  {coachPhoto && (
+                    <button
+                      className="button button-quiet"
+                      type="button"
+                      onClick={() => {
+                        setCoachPhoto('');
+                        workspace.updateCoachProfile({ photoUrl: '' });
+                        showSaved();
+                      }}
+                    >
+                      Remove photo
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           </div>
