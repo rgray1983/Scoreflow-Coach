@@ -18,6 +18,7 @@ import MatchSummaryPage from './pages/MatchSummaryPage';
 import SettingsPage from './pages/SettingsPage';
 import TryoutsPage from './pages/TryoutsPage';
 import TryoutSessionPage from './pages/TryoutSessionPage';
+import PortalPage from './pages/PortalPage';
 
 function App() {
   const workspace = useWorkspace();
@@ -117,6 +118,7 @@ function App() {
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/tryouts" element={<TryoutsPage />} />
             <Route path="/tryouts/:sessionId" element={<TryoutSessionPage />} />
+            <Route path="/portal" element={<PortalPage />} />
             <Route path="*" element={<Navigate replace to="/" />} />
           </Routes>
         </div>

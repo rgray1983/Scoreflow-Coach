@@ -25,6 +25,7 @@
 | Match Summary | `/review/match/:matchId` | Review |
 | Reports | `/reports` | Review |
 | Tryouts | `/tryouts`, `/tryouts/:sessionId` | Team |
+| Team Portal | `/portal` | Team |
 
 Canonical IA: `docs/REDESIGN_BLUEPRINT.md` and `docs/NAVIGATION.md`.
 

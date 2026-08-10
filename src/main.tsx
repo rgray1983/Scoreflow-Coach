@@ -26,6 +26,7 @@ import './match-summary.css';
 import './settings.css';
 import './reports.css';
 import './tryouts.css';
+import './portal.css';
 
 try {
   registerSW({ immediate: true });

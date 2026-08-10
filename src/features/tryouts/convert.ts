@@ -59,6 +59,7 @@ export function buildConvertPlan(input: {
         captain: false,
         libero: (candidate.recommendedPosition || candidate.positionInterest).toLowerCase().includes('libero'),
         starter: false,
+        portalVisible: true,
         notes: `Converted from tryout #${candidate.tryoutNumber || '—'} (${candidateDisplayName(candidate)})`
       },
       alreadyConverted: true,
@@ -94,6 +95,7 @@ export function buildConvertPlan(input: {
       captain: false,
       libero: (candidate.recommendedPosition || candidate.positionInterest).toLowerCase().includes('libero'),
       starter: false,
+      portalVisible: true,
       notes: `Converted from tryout #${candidate.tryoutNumber || '—'}`
     },
     alreadyConverted: false,

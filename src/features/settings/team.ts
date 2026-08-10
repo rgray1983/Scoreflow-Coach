@@ -1,5 +1,6 @@
 import type { Team } from '../../types/workspace';
 import { normalizeTeamDefaults, type TeamMatchDefaults } from './defaults';
+import { hydratePortalSettings } from '../portal/settings';
 
 export function hydrateTeam(
   team: Partial<Team> & Pick<Team, 'id' | 'organizationId' | 'name'>
@@ -17,6 +18,7 @@ export function hydrateTeam(
     logoUrl: team.logoUrl ?? '',
     archived: Boolean(team.archived),
     createdAt: team.createdAt ?? new Date().toISOString(),
-    ...defaults
+    ...defaults,
+    portalSettings: hydratePortalSettings(team.portalSettings)
   };
 }

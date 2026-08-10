@@ -33,7 +33,8 @@ Unique surfaces that must stay elevated:
 | 6 | Settings / branding / defaults | This PR |
 | 7 | Reports from permanent match events | This PR |
 | 8 | Tryouts — sessions, evaluation, roster conversion | This PR |
-| Later | Team Portal, advanced analytics / AI / video, public QR registration | Deferred |
+| 9 | Team Portal — coach preview, privacy, share pack | This PR |
+| Later | Hosted parent login, advanced analytics / AI / video, public QR registration | Deferred |
 
 ---
 
@@ -98,10 +99,13 @@ Settings lives at `/settings` (Phase 6), reachable from Team setup and the shell
 | Program | Organizations, teams, seasons, branding colors | `/teams` |
 | Settings entry | Defaults, branding polish | `/settings` |
 | Tryouts | Sessions, evaluations, accept → roster | `/tryouts` |
+| Team Portal | Parent/player preview + privacy | `/portal` |
 
 **Phase 1:** Mode landing with ContextBar + destination rows into existing pages. No rewrite of Roster/Players/Teams internals.
 
 **Phase 8:** Local-first tryout sessions under Team; public QR registration remains deferred until hosted forms exist.
+
+**Phase 9:** Coach-side portal preview and privacy controls; hosted parent auth remains deferred.
 
 **Later:** Availability calendar, guest players, captain tools — still under Team, never as top-level nav.
 
@@ -273,5 +277,19 @@ Phase 1 only ensures Live remains reachable as a primary mode and that Today can
 - [x] Schedule `tryout` event type on session create
 - [x] Team hub + nav highlighting
 - [x] Docs: Tryouts feature, ROADMAP, blueprint, routing, PR note
+- [x] Typecheck + build green on feature branch
+- [x] Draft PR (do not merge until approved)
+
+---
+
+## Phase 9 implementation checklist
+
+- [x] `Team.portalSettings` + roster `portalVisible` with hydrate
+- [x] `src/features/portal/` public-safe view + copyable brief
+- [x] `/portal` coach preview (record, results, schedule, player cards)
+- [x] Share section toggles + portal intro
+- [x] Roster focus: Show / Hide from portal
+- [x] Team hub entry + nav highlighting
+- [x] Docs: Team Portal feature, ROADMAP, blueprint, routing, PR note
 - [x] Typecheck + build green on feature branch
 - [x] Draft PR (do not merge until approved)

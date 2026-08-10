@@ -33,4 +33,4 @@ Per-team branding and coaching defaults — reachable from Team mode and the she
 - Org-level branding
 - Staff roles / auth
 - Global app chrome retheme (ScoreFlow red/gold product chrome stays)
-- Team Portal
+- Hosted Team Portal auth (coach preview lives at `/portal`)

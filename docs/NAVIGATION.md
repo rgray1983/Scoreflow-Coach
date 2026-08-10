@@ -17,6 +17,7 @@ Primary coach modes (sidebar + mobile):
 | Program (orgs/teams/seasons) | `/teams` | Team |
 | Settings | `/settings` | Team |
 | Tryouts | `/tryouts` | Team |
+| Team Portal | `/portal` | Team |
 | Schedule | `/schedule` | Prepare |
 | Practice | `/practice` | Prepare |
 | Rotation Studio | `/rotations` | Prepare (fullscreen shell) |
