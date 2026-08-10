@@ -15,7 +15,6 @@ Per-team branding and coaching defaults — reachable from Team mode and the she
 - **Match defaults:** format, regular/deciding set targets, win-by-two, initial serve
 - **Rotation default:** system used when creating a new Rotation Studio plan
 - Live brand preview swatch with logo + upload control
-- Coach profile for shell identity
 - **Device & release:** install PWA, export/import backup, connection/storage status
 - `updateTeam` / `updateCoachProfile` persistence inside `scoreflow-coach-workspace-v1`
 
