@@ -33,7 +33,7 @@ Canonical screen plan: `docs/REDESIGN_BLUEPRINT.md`.
 - Match Setup UI and drag substitutions (PR-010 partial)
 - Standalone `Scoreflow-Coach` repo import from `export/coach-standalone`
 
-### In progress — Phase 3 Match Summary
+### Done — Phase 3 Match Summary
 
 - `/review/match/:matchId` summary from permanent sets/events
 - Player key stats + practice focus chips + coach notes
@@ -63,22 +63,27 @@ Canonical screen plan: `docs/REDESIGN_BLUEPRINT.md`.
 - Team / Prepare / Review mode hubs; deep routes preserved
 - Live Match + Rotation Studio fullscreen shells unchanged
 
-### Next — Rotation Studio polish (Phase 4)
+### Done — Phase 4 Rotation Studio polish
 
 - Systems 4–2 / 5–1 / 6–2 / custom with real roster role assignments
 - Formation tabs + eased Preview / Play Sequence / Stop
 - Real Libero In/Out (display overlay; separate from suggested subs)
 - Accept/Dismiss suggested substitutions
 - Teach mode + copyable teach brief; Export / print
-- Perspective court polish (depth fade, libero token, mobile actions)
-- Exit to Prepare hub
+- Perspective court polish; exit to Prepare hub
+
+### Next — Practice linked to match pain points (Phase 5)
+
+- Handoff from Match Summary focus chips into Practice (`?fromMatch=` / `?focus=`)
+- Apply focus line + suggested drills onto the next scheduled practice plan
+- Pain-point drill mapping (serve / receive / attack / defense)
+- Review hub CTAs carry the same match context
 
 ### Later
 
-- Practice linked to match pain points (Phase 5)
+- Settings / branding / defaults (Phase 6)
 - Reports and season analytics
 - Tryouts (QR signup → evaluation → convert to player)
-- Settings / branding / defaults
 - Team portal sharing
 - Offline sync engine
 - Advanced analytics and AI assists

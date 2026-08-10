@@ -16,7 +16,11 @@ Match Summary is the first Review surface after Live Match. It turns permanent s
 - Practice focus chips inferred from the same event stream
 - Editable coach notes stored on `MatchRecord.coachNotes`
 - Timeline of permanent match events
-- Actions: Reopen match, Practice, Rotation Studio, Back to Review
+- Actions: Reopen match, Practice (with `?fromMatch=` handoff), Rotation Studio, Back to Review
+
+## Practice handoff (Phase 5)
+
+Focus chips and “Send to practice” open `/practice?fromMatch=<id>&focus=<optional>` so Practice can apply the focus line and suggested drills to the next scheduled plan.
 
 ## Principles
 
