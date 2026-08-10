@@ -17,8 +17,9 @@ See `docs/AUDIT_2026-08-05.md` for the full status matrix.
 10. Team Portal — coach preview, privacy, share pack (Phase 9)
 11. Match Trends — side-out, serving runs, rotations (Phase 10)
 12. PWA polish, offline awareness, a11y, release readiness (Phase 11)
-13. Advanced analytics / AI / video (later)
-14. Cloud offline sync engine (later)
+13. Exports & opponent comparisons (Phase 12)
+14. Advanced analytics / AI / video (later)
+15. Cloud offline sync engine (later)
 
 Canonical screen plan: `docs/REDESIGN_BLUEPRINT.md`.
 
@@ -112,12 +113,18 @@ Canonical screen plan: `docs/REDESIGN_BLUEPRINT.md`.
 - Serving runs + rotation point differentials
 - Insight chips and per-match trend lines
 
-### Next — PWA polish & release readiness (Phase 11)
+### Done — Phase 11 PWA polish & release readiness
 
 - Installable icons / manifest
 - Offline banner + update prompt
 - Accessibility skip link / focus polish
 - Device backup export/import in Settings
+
+### Next — Exports & opponent comparisons (Phase 12)
+
+- CSV export pack from Season Reports
+- Shareable season report image (Save image / share sheet)
+- Opponent head-to-head rollups on Reports
 
 ### Later
 
@@ -125,7 +132,6 @@ Canonical screen plan: `docs/REDESIGN_BLUEPRINT.md`.
 - Public QR registration + hosted forms
 - Cloud offline sync engine
 - Heat maps / AI / video analytics
-- PDF / CSV exports and opponent comparisons
 
 ## Design constraints that stay fixed
 

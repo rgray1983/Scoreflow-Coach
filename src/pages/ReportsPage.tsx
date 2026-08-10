@@ -1,7 +1,18 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import ContextBar from '../components/ContextBar';
 import { useWorkspace } from '../context/WorkspaceContext';
+import {
+  buildOpponentComparisons,
+  buildOpponentsCsv,
+  downloadCsv,
+  downloadSeasonExportPack,
+  drawSeasonReportCard,
+  REPORT_CARD_HEIGHT,
+  REPORT_CARD_WIDTH,
+  saveSeasonReportCard,
+  slugFilename
+} from '../features/exports';
 import {
   buildSeasonBrief,
   buildSeasonReport,
@@ -16,6 +27,9 @@ export default function ReportsPage() {
   const team = workspace.activeTeam;
   const season = workspace.activeSeason;
   const [copied, setCopied] = useState(false);
+  const [exported, setExported] = useState(false);
+  const [imageFlash, setImageFlash] = useState<string | null>(null);
+  const cardCanvasRef = useRef<HTMLCanvasElement>(null);
 
   const jerseyByPlayerId = useMemo(() => {
     const map: Record<string, string> = {};
@@ -37,8 +51,26 @@ export default function ReportsPage() {
     [seasonMatches, workspace.players, jerseyByPlayerId, workspace.scheduleEvents]
   );
 
+  const opponents = useMemo(() => buildOpponentComparisons(report), [report]);
+
   const accent = team?.primaryColor ?? '#ef3340';
   const recordLabel = `${report.wins}–${report.losses}`;
+
+  const cardInput = useMemo(() => {
+    if (!team || !season) return null;
+    return {
+      teamName: team.name,
+      seasonName: season.name,
+      accent,
+      report,
+      opponents
+    };
+  }, [team, season, accent, report, opponents]);
+
+  useEffect(() => {
+    if (!cardInput || report.matchCount === 0 || !cardCanvasRef.current) return;
+    drawSeasonReportCard(cardInput, cardCanvasRef.current);
+  }, [cardInput, report.matchCount]);
 
   async function copyBrief() {
     if (!team || !season) return;
@@ -53,6 +85,34 @@ export default function ReportsPage() {
       window.setTimeout(() => setCopied(false), 1400);
     } catch {
       setCopied(false);
+    }
+  }
+
+  function exportCsv() {
+    if (!team || !season || report.matchCount === 0) return;
+    downloadSeasonExportPack({
+      teamName: team.name,
+      seasonName: season.name,
+      report
+    });
+    downloadCsv(
+      `${slugFilename(team.name)}-${slugFilename(season.name)}-opponents.csv`,
+      buildOpponentsCsv(opponents)
+    );
+    setExported(true);
+    window.setTimeout(() => setExported(false), 1800);
+  }
+
+  async function saveImage() {
+    if (!cardInput || report.matchCount === 0) return;
+    try {
+      const result = await saveSeasonReportCard(cardInput);
+      setImageFlash(result === 'shared' ? 'Shared' : 'Saved image');
+      window.setTimeout(() => setImageFlash(null), 1800);
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      setImageFlash('Could not save');
+      window.setTimeout(() => setImageFlash(null), 1800);
     }
   }
 
@@ -88,6 +148,22 @@ export default function ReportsPage() {
             <NavLink className="button button-primary" to="/review">
               Back to Review
             </NavLink>
+            <button
+              className="button button-quiet"
+              type="button"
+              onClick={exportCsv}
+              disabled={report.matchCount === 0}
+            >
+              {exported ? 'Exported CSV' : 'Export CSV'}
+            </button>
+            <button
+              className="button button-quiet"
+              type="button"
+              onClick={saveImage}
+              disabled={report.matchCount === 0}
+            >
+              {imageFlash ?? 'Save image'}
+            </button>
             <button className="button button-quiet" type="button" onClick={copyBrief} disabled={report.matchCount === 0}>
               {copied ? 'Copied brief' : 'Copy season brief'}
             </button>
@@ -116,13 +192,41 @@ export default function ReportsPage() {
       {report.matchCount === 0 ? (
         <section className="panel reports-empty">
           <h3>No completed matches yet</h3>
-          <p>Finish a Live Match to build season totals, leaders, and a copyable brief from permanent events.</p>
+          <p>
+            Finish a Live Match to build season totals, opponent head-to-heads, CSV export, a
+            shareable report image, and a copyable brief from permanent events.
+          </p>
           <NavLink className="button button-primary" to="/live-match">
             Enter Match Mode
           </NavLink>
         </section>
       ) : (
         <>
+          <section className="panel reports-card reports-share-card" aria-label="Season report image">
+            <div className="panel-heading compact">
+              <div>
+                <p className="eyebrow">Share</p>
+                <h3>Season report card</h3>
+              </div>
+              <button className="button button-quiet" type="button" onClick={saveImage}>
+                {imageFlash ?? 'Save image'}
+              </button>
+            </div>
+            <p className="reports-muted">
+              One visual snapshot for Messages, Photos, or AirDrop. On mobile, Save image opens the
+              share sheet when available.
+            </p>
+            <div className="reports-card-preview">
+              <canvas
+                ref={cardCanvasRef}
+                className="reports-card-canvas"
+                width={REPORT_CARD_WIDTH}
+                height={REPORT_CARD_HEIGHT}
+                aria-label={`${team.name} season report card`}
+              />
+            </div>
+          </section>
+
           <section className="reports-metrics" aria-label="Season team totals">
             <Metric label="Kills" value={report.totals.kills} />
             <Metric label="Attack err" value={report.totals.attackErrors} />
@@ -194,6 +298,46 @@ export default function ReportsPage() {
                 <Leader label="Assists" player={report.leaders.assists?.name} value={report.leaders.assists?.assists} />
               </div>
             </article>
+          </section>
+
+          <section className="panel reports-card">
+            <div className="panel-heading compact">
+              <div>
+                <p className="eyebrow">Scouting</p>
+                <h3>Opponent comparisons</h3>
+              </div>
+            </div>
+            {opponents.length === 0 ? (
+              <p className="reports-muted">No opponents in completed matches yet.</p>
+            ) : (
+              <div className="reports-opponent-list">
+                {opponents.map((row) => {
+                  const winRate =
+                    row.wins + row.losses > 0
+                      ? `${Math.round((row.wins / (row.wins + row.losses)) * 100)}%`
+                      : '—';
+                  return (
+                    <div className="reports-opponent-row" key={row.opponent}>
+                      <div>
+                        <strong>
+                          {row.wins}–{row.losses} vs {row.opponent}
+                        </strong>
+                        <small>
+                          {row.matches} match{row.matches === 1 ? '' : 'es'}
+                          {` · sets ${row.setsFor}–${row.setsAgainst}`}
+                          {` · win ${winRate}`}
+                          {` · ${row.kills}K / ${row.aces}A / ${row.digs}D`}
+                          {row.lastDate ? ` · last ${formatDate(row.lastDate)}` : ''}
+                        </small>
+                      </div>
+                      <em>
+                        {row.unfinished > 0 ? `${row.unfinished} open` : 'H2H'}
+                      </em>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </section>
 
           <section className="panel reports-card reports-players">
