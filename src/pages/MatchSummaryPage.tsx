@@ -192,8 +192,13 @@ export default function MatchSummaryPage() {
           </div>
           <div className="summary-set-pills">
             {(summaryMatch.sets ?? []).map((set) => (
-              <span key={set.number} className={set.winner === 'home' ? 'is-home' : set.winner === 'away' ? 'is-away' : ''}>
-                S{set.number} {set.homeScore}–{set.awayScore}
+              <span
+                key={set.number}
+                className={`summary-set-pill${set.winner === 'home' ? ' is-home' : set.winner === 'away' ? ' is-away' : ''}`}
+              >
+                <span>
+                  S{set.number} {set.homeScore}–{set.awayScore}
+                </span>
               </span>
             ))}
             {(summaryMatch.sets ?? []).length === 0 && <span>No set records</span>}
