@@ -8,7 +8,7 @@ Season Reports roll up permanent Live Match events into a coach-readable record,
 
 `/reports` (Review mode)
 
-## Content (Phase 7)
+## Content (Phase 7 + Phase 12)
 
 - Season record (W–L) and set totals from completed `MatchRecord`s
 - Team totals: kills, attack errors, aces, serve errors, digs, blocks, assists, points
@@ -17,12 +17,16 @@ Season Reports roll up permanent Live Match events into a coach-readable record,
 - Touch leaders (kills / aces / digs / blocks / assists)
 - Season player stat sheet (MP, K, AE, Att%, Ace, SE, Dig, Blk, Ast, Pass avg)
 - Copyable season brief for chalk talk / group texts
+- CSV export pack (totals / matches / players / opponents)
+- Print / PDF via browser print stylesheet
+- Opponent head-to-head comparisons (record, sets, event totals)
 
 ## Data sources
 
 - Workspace `matches` filtered to active team + season + `status === 'completed'`
 - Reuses Match Summary aggregators (`buildPlayerStats`, `buildMatchTotals`, `setScoreline`)
 - Schedule events supply match dates when linked
+- Export helpers in `src/features/exports/`
 
 ## Principles
 
@@ -30,11 +34,12 @@ Season Reports roll up permanent Live Match events into a coach-readable record,
 - Score and stats stay independent; reports aggregate both
 - Keep the first viewport record-first, not a SaaS analytics wall
 - No shadow reporting store
+- Local downloads only for CSV; print uses the on-screen report
 
 ## Later
 
-- PDF / CSV export
-- Opponent comparison and rotation efficiency
+- Hosted share links / email delivery
+- True PDF generation library
+- Rotation efficiency by opponent
 - Practice / attendance reports
 - Shareable graphic result cards
-- Trends (side-out %, serving runs)

@@ -322,3 +322,15 @@ Phase 1 only ensures Live remains reachable as a primary mode and that Today can
 - [x] Docs: PWA feature, ROADMAP, blueprint, PR note
 - [x] Typecheck + build green on feature branch
 - [x] Draft PR (do not merge until approved)
+
+---
+
+## Phase 12 implementation checklist
+
+- [x] `src/features/exports/` CSV download + opponent comparison helpers
+- [x] Reports hero: Export CSV + Print / PDF
+- [x] Opponent comparisons section on `/reports`
+- [x] Print stylesheet hides shell chrome
+- [x] Docs: Exports feature, Reports, ROADMAP, blueprint, PR note
+- [x] Typecheck + build green on feature branch
+- [x] Draft PR (do not merge until approved)
