@@ -108,6 +108,9 @@ export type MatchRecord = {
   initialServe:MatchSide;
   startingPlayerIds:string[];
   liberoPlayerId:string;
+  rotationPlanId?:string;
+  rotationPlanName?:string;
+  rotationSystem?:string;
   status:MatchStatus;
   sets:MatchSetRecord[];
   events:MatchEventRecord[];
@@ -190,7 +193,11 @@ export type RosterMembershipInput = Pick<
   'playerId' | 'teamId' | 'seasonId' | 'jerseyNumber' | 'position' | 'status' | 'captain' | 'libero' | 'starter' | 'portalVisible' | 'notes'
 >;
 export type ScheduleEventInput = Pick<ScheduleEvent,'teamId'|'seasonId'|'type'|'title'|'date'|'startTime'|'arrivalTime'|'endTime'|'opponent'|'locationType'|'venue'|'address'|'court'|'travelNotes'|'notes'|'status'>;
-export type MatchInput = Pick<MatchRecord,'scheduleEventId'|'teamId'|'seasonId'|'opponent'|'locationType'|'format'|'regularSetTarget'|'decidingSetTarget'|'winByTwo'|'initialServe'|'startingPlayerIds'|'liberoPlayerId'>;
+export type MatchInput = Pick<MatchRecord,'scheduleEventId'|'teamId'|'seasonId'|'opponent'|'locationType'|'format'|'regularSetTarget'|'decidingSetTarget'|'winByTwo'|'initialServe'|'startingPlayerIds'|'liberoPlayerId'> & {
+  rotationPlanId?: string;
+  rotationPlanName?: string;
+  rotationSystem?: string;
+};
 export type TryoutSessionInput = Pick<TryoutSession, 'teamId' | 'seasonId' | 'scheduleEventId' | 'title' | 'date' | 'startTime' | 'venue' | 'capacity' | 'status' | 'notes'>;
 export type TryoutCandidateInput = Pick<
   TryoutCandidate,

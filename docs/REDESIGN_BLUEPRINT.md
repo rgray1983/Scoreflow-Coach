@@ -36,6 +36,8 @@ Unique surfaces that must stay elevated:
 | 9 | Team Portal — coach preview, privacy, share pack | This PR |
 | 10 | Match Trends — side-out, serving runs, rotations | This PR |
 | 11 | PWA polish, offline awareness, a11y, release readiness | This PR |
+| 12 | Exports & opponent comparisons + shareable report image | Done |
+| 13 | Rotation → Live Match handoff | This PR |
 | Later | Hosted parent login, heat maps / AI / video, public QR, cloud sync | Deferred |
 
 ---
@@ -126,7 +128,8 @@ Settings lives at `/settings` (Phase 6), reachable from Team setup and the shell
 **Phase 1:** Prepare hub cards that route into existing Schedule / Practice / Rotation Studio without changing their internal UX.
 
 **Phase 4:** Rotation Studio depth (systems, roles, formation preview, teach/share).  
-**Phase 5:** Practice suggestions from Review / Match Summary pain points; Schedule → Match Setup handoff remains the spine.
+**Phase 5:** Practice suggestions from Review / Match Summary pain points; Schedule → Match Setup handoff remains the spine.  
+**Phase 13:** Rotation Studio plans seed Match Setup / Live (lineup, libero, R, positions); Snap to formation during live.
 
 ---
 
@@ -332,5 +335,18 @@ Phase 1 only ensures Live remains reachable as a primary mode and that Today can
 - [x] Reports hero: Export CSV + Save image (no Print/PDF)
 - [x] Opponent comparisons section on `/reports`
 - [x] Docs: Exports feature, Reports, ROADMAP, blueprint, PR note
+- [x] Typecheck + build green on feature branch
+- [x] Draft PR (do not merge until approved)
+
+---
+
+## Phase 13 implementation checklist
+
+- [x] `src/features/live-match/handoff.ts` zone seeding + snap helpers
+- [x] Match Setup rotation plan picker + readiness gate
+- [x] `/live-match?plan=` + Rotation Studio **Use in Match**
+- [x] Persist plan ids on MatchRecord / live state
+- [x] Live chrome plan label + Snap recv
+- [x] Docs: Rotations, Live Match, ROADMAP, blueprint, PR note
 - [x] Typecheck + build green on feature branch
 - [x] Draft PR (do not merge until approved)

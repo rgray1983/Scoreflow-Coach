@@ -31,3 +31,17 @@ export {
   readLocalLiveState,
   stateFromMatchRecord
 } from './persistence';
+export {
+  seedFromRotationPlan,
+  evaluatePlanReadiness,
+  snapLiveToFormation,
+  systemShortLabel,
+  logicalToLivePoint,
+  ZONE_TO_COURT_SLOT,
+  COURT_SLOT_TO_ZONE
+} from './handoff';
+export type {
+  RotationHandoffSeed,
+  PlanReadiness,
+  HandoffFormationPreference
+} from './handoff';

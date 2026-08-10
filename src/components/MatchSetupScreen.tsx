@@ -1,4 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
+import {
+  evaluatePlanReadiness,
+  seedFromRotationPlan,
+  systemShortLabel
+} from '../features/live-match';
+import type { RotationPlan } from '../features/rotation-studio';
 import type { MatchFormat, MatchRecord, MatchSide, ScheduleEvent, ScheduleLocationType } from '../types/workspace';
 import { DEFAULT_TEAM_SETTINGS, type TeamMatchDefaults } from '../features/settings';
 
@@ -15,12 +21,21 @@ export type MatchSetupValue = {
   startingPlayerIds: string[];
   liberoPlayerId: string;
   rotation: number;
+  rotationPlanId: string;
+  rotationPlanName: string;
+  rotationSystem: string;
+  startingFormationType: string;
+  seededPositions?: Record<string, { x: number; y: number }>;
+  liberoOnCourt?: boolean;
+  liberoReplacedPlayerId?: string;
 };
 
 type Props = {
   teamName: string;
   events: ScheduleEvent[];
   players: SetupPlayer[];
+  rotationPlans?: RotationPlan[];
+  initialPlanId?: string;
   completedMatches?: MatchRecord[];
   defaults?: Partial<TeamMatchDefaults>;
   onCancel: () => void;
@@ -32,6 +47,8 @@ export default function MatchSetupScreen({
   teamName,
   events,
   players,
+  rotationPlans = [],
+  initialPlanId = '',
   completedMatches = [],
   defaults,
   onCancel,
@@ -59,9 +76,16 @@ export default function MatchSetupScreen({
     defaultStarters.length === 6 ? defaultStarters : players.filter((player) => player.id !== defaultLibero).slice(0, 6).map((player) => player.id)
   );
   const [rotation, setRotation] = useState(1);
+  const [planId, setPlanId] = useState(initialPlanId && rotationPlans.some((plan) => plan.id === initialPlanId) ? initialPlanId : '');
+  const [seededPositions, setSeededPositions] = useState<Record<string, { x: number; y: number }> | undefined>();
+  const [formationType, setFormationType] = useState('');
+  const [liberoOnCourt, setLiberoOnCourt] = useState(false);
+  const [liberoReplacedPlayerId, setLiberoReplacedPlayerId] = useState('');
+  const selectedPlan = rotationPlans.find((plan) => plan.id === planId);
+  const planReadiness = selectedPlan ? evaluatePlanReadiness(selectedPlan, rotation) : null;
   const opponent = selectedEvent?.opponent ?? quickOpponent.trim();
   const locationType = selectedEvent?.locationType ?? quickLocation;
-  const canStart = Boolean(opponent && starters.length === 6);
+  const canStart = Boolean(opponent && starters.length === 6 && (!selectedPlan || planReadiness?.ok));
   const reopenable = completedMatches.slice(0, 5);
 
   useEffect(() => {
@@ -78,12 +102,40 @@ export default function MatchSetupScreen({
     matchDefaults.defaultInitialServe
   ]);
 
+  useEffect(() => {
+    if (!selectedPlan) {
+      setSeededPositions(undefined);
+      setFormationType('');
+      setLiberoOnCourt(false);
+      setLiberoReplacedPlayerId('');
+      return;
+    }
+    const seed = seedFromRotationPlan(selectedPlan, { rotation, formationPreference: 'home' });
+    if (!seed) return;
+    setStarters(seed.startingPlayerIds);
+    setLiberoId(seed.liberoPlayerId);
+    setSeededPositions(seed.positions);
+    setFormationType(seed.startingFormationType);
+    setLiberoOnCourt(seed.liberoOnCourt);
+    setLiberoReplacedPlayerId(seed.liberoReplacedPlayerId);
+  }, [selectedPlan, rotation]);
+
+  function clearPlan() {
+    setPlanId('');
+    setSeededPositions(undefined);
+    setFormationType('');
+    setLiberoOnCourt(false);
+    setLiberoReplacedPlayerId('');
+  }
+
   function toggleStarter(id: string) {
+    if (planId) return;
     if (id === liberoId) return;
     setStarters((current) => (current.includes(id) ? current.filter((item) => item !== id) : current.length < 6 ? [...current, id] : current));
   }
 
   function changeLibero(id: string) {
+    if (planId) return;
     setLiberoId(id);
     if (id) setStarters((current) => current.filter((playerId) => playerId !== id));
   }
@@ -101,7 +153,14 @@ export default function MatchSetupScreen({
       initialServe: serve,
       startingPlayerIds: starters,
       liberoPlayerId: liberoId,
-      rotation
+      rotation,
+      rotationPlanId: selectedPlan?.id ?? '',
+      rotationPlanName: selectedPlan?.name ?? '',
+      rotationSystem: selectedPlan?.system ?? '',
+      startingFormationType: formationType,
+      seededPositions,
+      liberoOnCourt,
+      liberoReplacedPlayerId
     });
   }
 
@@ -219,6 +278,38 @@ export default function MatchSetupScreen({
             </div>
             <strong>{starters.length}/6 selected</strong>
           </div>
+
+          <div className="setup-plan-block">
+            <label>
+              <span>Rotation plan</span>
+              <select
+                value={planId}
+                onChange={(event) => {
+                  const next = event.target.value;
+                  if (!next) clearPlan();
+                  else setPlanId(next);
+                }}
+              >
+                <option value="">Roster starters (no plan)</option>
+                {rotationPlans.map((plan) => (
+                  <option key={plan.id} value={plan.id}>
+                    {plan.name} · {systemShortLabel(plan.system)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {selectedPlan && planReadiness && !planReadiness.ok ? (
+              <p className="setup-plan-warning">{planReadiness.reasons[0]}</p>
+            ) : selectedPlan ? (
+              <p className="setup-plan-hint">
+                Seeding R{rotation} from {selectedPlan.name} ({systemShortLabel(selectedPlan.system)}
+                {formationType ? ` · ${formationType}` : ''}). Lineup locks to the plan — clear the plan to edit manually.
+              </p>
+            ) : rotationPlans.length === 0 ? (
+              <p className="setup-plan-hint">No Rotation Studio plans for this team/season yet.</p>
+            ) : null}
+          </div>
+
           <div className="setup-player-grid">
             {players.map((player) => {
               const isLibero = player.id === liberoId;
@@ -230,7 +321,7 @@ export default function MatchSetupScreen({
                   onClick={() => toggleStarter(player.id)}
                   type="button"
                   aria-pressed={selected}
-                  aria-disabled={isLibero}
+                  aria-disabled={isLibero || Boolean(planId)}
                 >
                   <span className="setup-player-badges">
                     {player.captain && <em className="setup-badge captain">Captain</em>}
@@ -246,7 +337,7 @@ export default function MatchSetupScreen({
           <div className="lineup-footer">
             <label>
               <span>Libero</span>
-              <select value={liberoId} onChange={(event) => changeLibero(event.target.value)}>
+              <select value={liberoId} onChange={(event) => changeLibero(event.target.value)} disabled={Boolean(planId)}>
                 <option value="">No Libero</option>
                 {players.map((player) => (
                   <option key={player.id} value={player.id}>#{player.number} {player.name}</option>
@@ -267,7 +358,10 @@ export default function MatchSetupScreen({
         <footer className="match-setup-actions">
           <div>
             <strong>{opponent ? `${teamName} vs. ${opponent}` : 'Choose or enter an opponent'}</strong>
-            <small>{format === 'best-of-5' ? 'First to 3 sets' : 'First to 2 sets'} · {regularTarget} points · deciding set to {decidingTarget}</small>
+            <small>
+              {format === 'best-of-5' ? 'First to 3 sets' : 'First to 2 sets'} · {regularTarget} points · deciding set to {decidingTarget}
+              {selectedPlan ? ` · ${selectedPlan.name}` : ''}
+            </small>
           </div>
           <button className="button button-quiet" onClick={onCancel} type="button">Cancel</button>
           <button className="button button-primary" disabled={!canStart} onClick={submit} type="button">Start Match</button>

@@ -126,9 +126,18 @@ Templates are data, not hardcoded JSX. Defaults are editable coaching starting p
 - Integrated with the existing local workspace approach
 - Safe migration path that discards or ignores unfinished experimental `scoreflow-rotation-studio-v2` ghost-path data without crashing
 
+## Live Match handoff (Phase 13)
+
+- **Use in Match** opens Match Setup with `?plan=<id>`
+- Match Setup can pick any team/season plan; incomplete plans fail closed
+- Seeds starting six by zone, libero, initial R, and court positions from Home formation
+- Live Match shows the plan name and can **Snap recv** to the receive formation for the current rotation
+- Suggested sub auto-apply and full mid-rally formation switching remain out of scope
+
 ## Out of scope for this polish
 
 - Permanent ghost-token editing as the primary model
 - WebGL courts
 - Full overlap enforcement as a hard block (warnings allowed)
 - Cloud sync / team portal sharing
+- Auto-applying suggested substitutions into Live Match

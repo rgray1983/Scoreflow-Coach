@@ -751,6 +751,13 @@ export default function RotationPage() {
           )}
 
           <div className="rotation-share-actions">
+            <button
+              type="button"
+              onClick={() => plan && navigate(`/live-match?plan=${encodeURIComponent(plan.id)}`)}
+              disabled={!plan}
+            >
+              Use in Match
+            </button>
             <button type="button" onClick={() => window.print()} disabled={!plan}>Export</button>
             {!teachMode ? (
               <button type="button" onClick={() => openSetup(true)} disabled={!plan}>Roles</button>
