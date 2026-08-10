@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type {
-  CoachProfileInput, MatchInput, MatchRecord, Organization, OrganizationInput, Player, PlayerInput, RosterMembership, RosterMembershipInput,
+  CoachProfileInput, EventAttendance, EventAttendanceInput, EventAvailability, EventAvailabilityInput, MatchInput, MatchRecord, Organization, OrganizationInput, Player, PlayerInput, RosterMembership, RosterMembershipInput,
   ScheduleEvent, ScheduleEventInput, Season, SeasonInput, Team, TeamInput, TeamUpdateInput, TryoutCandidate, TryoutCandidateInput,
   TryoutSession, TryoutSessionInput, WorkspaceData
 } from '../types/workspace';
@@ -56,6 +56,8 @@ const seedWorkspace: WorkspaceData = {
   matches: [],
   tryoutSessions: [],
   tryoutCandidates: [],
+  eventAvailability: [],
+  eventAttendance: [],
   activeOrganizationId: 'org-hartsville', activeTeamId: 'team-varsity', activeSeasonId: 'season-2026',
   coachProfile: { ...DEFAULT_COACH_PROFILE }
 };
@@ -75,6 +77,10 @@ type WorkspaceContextValue = WorkspaceData & {
   addTryoutCandidate: (input: TryoutCandidateInput) => string;
   updateTryoutCandidate: (id: string, input: Partial<TryoutCandidate>) => void;
   deleteTryoutCandidate: (id: string) => void;
+  setEventAvailability: (input: EventAvailabilityInput) => void;
+  setEventAttendance: (input: EventAttendanceInput) => void;
+  seedAttendanceFromAvailability: (eventId: string, playerIds: string[]) => void;
+  markAllPresent: (eventId: string, playerIds: string[]) => void;
   setActiveOrganization: (id: string) => void; setActiveTeam: (id: string) => void; setActiveSeason: (id: string) => void;
   archiveOrganization: (id: string) => void; archiveTeam: (id: string) => void; archiveSeason: (id: string) => void; archivePlayer: (id: string) => void;
 };
@@ -131,6 +137,16 @@ function readWorkspace(): WorkspaceData {
         evaluationNotes: candidate.evaluationNotes ?? '',
         convertedPlayerId: candidate.convertedPlayerId ?? ''
       })),
+      eventAvailability: (parsed.eventAvailability ?? []).map((item) => ({
+        ...item,
+        note: item.note ?? '',
+        status: item.status ?? 'unknown'
+      })),
+      eventAttendance: (parsed.eventAttendance ?? []).map((item) => ({
+        ...item,
+        note: item.note ?? '',
+        status: item.status ?? 'unknown'
+      })),
       coachProfile: hydrateCoachProfile(parsed.coachProfile ?? seedWorkspace.coachProfile)
     };
   } catch { return seedWorkspace; }
@@ -178,7 +194,12 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       })),
       addScheduleEvent: (input) => { const stamp = new Date().toISOString(); const item: ScheduleEvent = { ...input, id: makeId('event'), createdAt: stamp, updatedAt: stamp }; setWorkspace((c) => ({ ...c, scheduleEvents: [...c.scheduleEvents, item] })); return item.id; },
       updateScheduleEvent: (id, input) => setWorkspace((c) => ({ ...c, scheduleEvents: c.scheduleEvents.map((x) => x.id === id ? { ...x, ...input, updatedAt: new Date().toISOString() } : x) })),
-      deleteScheduleEvent: (id) => setWorkspace((c) => ({ ...c, scheduleEvents: c.scheduleEvents.filter((x) => x.id !== id) })),
+      deleteScheduleEvent: (id) => setWorkspace((c) => ({
+        ...c,
+        scheduleEvents: c.scheduleEvents.filter((x) => x.id !== id),
+        eventAvailability: c.eventAvailability.filter((item) => item.eventId !== id),
+        eventAttendance: c.eventAttendance.filter((item) => item.eventId !== id)
+      })),
       addMatch: (input) => { const stamp=new Date().toISOString(); const item:MatchRecord={...input,id:makeId('match'),status:'setup',sets:[],events:[],coachNotes:'',winner:'',startedAt:'',completedAt:'',updatedAt:stamp}; setWorkspace((c)=>({...c,matches:[...c.matches,item]})); return item.id; },
       updateMatch: (id,input) => setWorkspace((c)=>({...c,matches:c.matches.map((match)=>match.id===id?{...match,...input,updatedAt:new Date().toISOString()}:match)})),
       addTryoutSession: (input) => {
@@ -220,6 +241,95 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         ...c,
         tryoutCandidates: c.tryoutCandidates.filter((candidate) => candidate.id !== id)
       })),
+      setEventAvailability: (input) => {
+        const stamp = new Date().toISOString();
+        setWorkspace((c) => {
+          const existing = c.eventAvailability.find((item) => item.eventId === input.eventId && item.playerId === input.playerId);
+          if (existing) {
+            return {
+              ...c,
+              eventAvailability: c.eventAvailability.map((item) =>
+                item.id === existing.id ? { ...item, ...input, updatedAt: stamp } : item
+              )
+            };
+          }
+          const item: EventAvailability = { ...input, id: makeId('avail'), updatedAt: stamp };
+          return { ...c, eventAvailability: [...c.eventAvailability, item] };
+        });
+      },
+      setEventAttendance: (input) => {
+        const stamp = new Date().toISOString();
+        setWorkspace((c) => {
+          const existing = c.eventAttendance.find((item) => item.eventId === input.eventId && item.playerId === input.playerId);
+          if (existing) {
+            return {
+              ...c,
+              eventAttendance: c.eventAttendance.map((item) =>
+                item.id === existing.id ? { ...item, ...input, updatedAt: stamp } : item
+              )
+            };
+          }
+          const item: EventAttendance = { ...input, id: makeId('attend'), updatedAt: stamp };
+          return { ...c, eventAttendance: [...c.eventAttendance, item] };
+        });
+      },
+      seedAttendanceFromAvailability: (eventId, playerIds) => {
+        const stamp = new Date().toISOString();
+        setWorkspace((c) => {
+          const avail = new Map(
+            c.eventAvailability.filter((item) => item.eventId === eventId).map((item) => [item.playerId, item.status])
+          );
+          let next = [...c.eventAttendance];
+          for (const playerId of playerIds) {
+            const mapped =
+              avail.get(playerId) === 'going'
+                ? 'present'
+                : avail.get(playerId) === 'out'
+                  ? 'absent'
+                  : 'unknown';
+            const existing = next.find((item) => item.eventId === eventId && item.playerId === playerId);
+            if (existing) {
+              next = next.map((item) =>
+                item.id === existing.id ? { ...item, status: mapped as EventAttendance['status'], updatedAt: stamp } : item
+              );
+            } else {
+              next.push({
+                id: makeId('attend'),
+                eventId,
+                playerId,
+                status: mapped as EventAttendance['status'],
+                note: '',
+                updatedAt: stamp
+              });
+            }
+          }
+          return { ...c, eventAttendance: next };
+        });
+      },
+      markAllPresent: (eventId, playerIds) => {
+        const stamp = new Date().toISOString();
+        setWorkspace((c) => {
+          let next = [...c.eventAttendance];
+          for (const playerId of playerIds) {
+            const existing = next.find((item) => item.eventId === eventId && item.playerId === playerId);
+            if (existing) {
+              next = next.map((item) =>
+                item.id === existing.id ? { ...item, status: 'present', updatedAt: stamp } : item
+              );
+            } else {
+              next.push({
+                id: makeId('attend'),
+                eventId,
+                playerId,
+                status: 'present',
+                note: '',
+                updatedAt: stamp
+              });
+            }
+          }
+          return { ...c, eventAttendance: next };
+        });
+      },
       setActiveOrganization: (id) => { const nextTeam = workspace.teams.find((x) => x.organizationId === id && !x.archived); const nextSeason = nextTeam ? workspace.seasons.find((x) => x.teamId === nextTeam.id && !x.archived) : undefined; setWorkspace((c) => ({ ...c, activeOrganizationId: id, activeTeamId: nextTeam?.id ?? '', activeSeasonId: nextSeason?.id ?? '' })); },
       setActiveTeam: (id) => { const team = workspace.teams.find((x) => x.id === id); const nextSeason = workspace.seasons.find((x) => x.teamId === id && !x.archived); setWorkspace((c) => ({ ...c, activeOrganizationId: team?.organizationId ?? c.activeOrganizationId, activeTeamId: id, activeSeasonId: nextSeason?.id ?? '' })); },
       setActiveSeason: (id) => setWorkspace((c) => ({ ...c, activeSeasonId: id })),

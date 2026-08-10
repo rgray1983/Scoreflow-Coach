@@ -19,8 +19,9 @@ See `docs/AUDIT_2026-08-05.md` for the full status matrix.
 12. PWA polish, offline awareness, a11y, release readiness (Phase 11)
 13. Exports & opponent comparisons (Phase 12)
 14. Rotation → Live Match handoff (Phase 13)
-15. Advanced analytics / AI / video (later)
-16. Cloud offline sync engine (later)
+15. Event availability & attendance (Phase 14)
+16. Advanced analytics / AI / video (later)
+17. Cloud offline sync engine (later)
 
 Canonical screen plan: `docs/REDESIGN_BLUEPRINT.md`.
 
@@ -127,12 +128,18 @@ Canonical screen plan: `docs/REDESIGN_BLUEPRINT.md`.
 - Shareable season report image (Save image / share sheet)
 - Opponent head-to-head rollups on Reports
 
-### Next — Rotation → Live Match handoff (Phase 13)
+### Done — Phase 13 Rotation → Live Match handoff
 
 - Match Setup picks a Rotation Studio plan
 - Seed starters, libero, R, and court positions from plan zones
 - Live chrome shows plan; Snap to receive formation
 - Rotation Studio **Use in Match** deep link
+
+### Next — Event availability & attendance (Phase 14)
+
+- Per-event RSVP on Schedule (going / maybe / out)
+- Practice attendance roll call (present / late / absent / excused)
+- Seed attendance from RSVP; Today Hub short-bench / missing RSVP alerts
 
 ### Later
 

@@ -133,3 +133,22 @@
   .schedule-editor-form textarea{max-height:46px}
   .editor-grid-three{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 }
+
+.event-rsvp-chip{display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:2px 7px;border-radius:999px;border:1px solid rgba(130,159,204,.2);background:rgba(255,255,255,.04);color:#9eb0c8;font-size:.52rem;font-weight:800;letter-spacing:.02em}
+.schedule-availability-panel{margin-top:14px;display:grid;gap:10px;padding-top:12px;border-top:1px solid rgba(130,159,204,.16)}
+.schedule-availability-panel .panel-heading{display:flex;justify-content:space-between;gap:10px;align-items:end}
+.schedule-availability-panel h3{margin:4px 0 0;font-size:1rem}
+.schedule-availability-actions{display:flex;flex-wrap:wrap;gap:8px}
+.event-status-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:42vh;overflow:auto}
+.event-status-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border:1px solid rgba(130,159,204,.14);border-radius:12px;background:rgba(255,255,255,.025)}
+.event-status-player{min-width:0}
+.event-status-player strong,.event-status-player small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.event-status-player small{margin-top:2px;color:#8fa0b8;font-size:.58rem}
+.event-status-toggles{display:inline-flex;gap:4px}
+.event-status-toggles button{min-width:40px;min-height:30px;padding:0 8px;border-radius:8px;border:1px solid rgba(130,159,204,.18);background:rgba(8,12,20,.7);color:#c5d0e0;font-size:.58rem;font-weight:850}
+.event-status-toggles button.is-selected{border-color:color-mix(in srgb,var(--red) 55%,transparent);background:color-mix(in srgb,var(--red) 22%,rgba(8,12,20,.85));color:#fff}
+.event-status-empty{margin:0;color:#8fa0b8;font-size:.72rem}
+.practice-attendance-card{display:grid;gap:10px}
+.practice-attendance-card .attendance-summary{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.practice-attendance-card .attendance-summary strong{font-size:.9rem}
+.practice-attendance-card .attendance-actions{display:flex;flex-wrap:wrap;gap:8px}

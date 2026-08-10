@@ -11,6 +11,8 @@ export type MatchSide = 'home' | 'away';
 export type TryoutSessionStatus = 'draft' | 'open' | 'evaluating' | 'closed';
 export type TryoutDecision = 'pending' | 'accepted' | 'waitlist' | 'declined';
 export type TryoutRecommendation = '' | 'strong-yes' | 'yes' | 'maybe' | 'no';
+export type AvailabilityStatus = 'going' | 'maybe' | 'out' | 'unknown';
+export type AttendanceStatus = 'present' | 'late' | 'absent' | 'excused' | 'unknown';
 
 export type TeamPortalSettings = {
   shareSchedule: boolean;
@@ -160,6 +162,24 @@ export type TryoutCandidate = {
   updatedAt: string;
 };
 
+export type EventAvailability = {
+  id: string;
+  eventId: string;
+  playerId: string;
+  status: AvailabilityStatus;
+  note: string;
+  updatedAt: string;
+};
+
+export type EventAttendance = {
+  id: string;
+  eventId: string;
+  playerId: string;
+  status: AttendanceStatus;
+  note: string;
+  updatedAt: string;
+};
+
 export type WorkspaceData = {
   organizations: Organization[];
   teams: Team[];
@@ -170,6 +190,8 @@ export type WorkspaceData = {
   matches: MatchRecord[];
   tryoutSessions: TryoutSession[];
   tryoutCandidates: TryoutCandidate[];
+  eventAvailability: EventAvailability[];
+  eventAttendance: EventAttendance[];
   activeOrganizationId: string;
   activeTeamId: string;
   activeSeasonId: string;
@@ -218,4 +240,6 @@ export type TryoutCandidateInput = Pick<
   | 'evaluationNotes'
   | 'convertedPlayerId'
 >;
+export type EventAvailabilityInput = Pick<EventAvailability, 'eventId' | 'playerId' | 'status' | 'note'>;
+export type EventAttendanceInput = Pick<EventAttendance, 'eventId' | 'playerId' | 'status' | 'note'>;
 export type TeamPortalSettingsInput = Partial<TeamPortalSettings>;

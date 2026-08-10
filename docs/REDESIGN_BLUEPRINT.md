@@ -37,7 +37,8 @@ Unique surfaces that must stay elevated:
 | 10 | Match Trends — side-out, serving runs, rotations | This PR |
 | 11 | PWA polish, offline awareness, a11y, release readiness | This PR |
 | 12 | Exports & opponent comparisons + shareable report image | Done |
-| 13 | Rotation → Live Match handoff | This PR |
+| 13 | Rotation → Live Match handoff | Done |
+| 14 | Event availability & attendance | This PR |
 | Later | Hosted parent login, heat maps / AI / video, public QR, cloud sync | Deferred |
 
 ---
@@ -348,5 +349,17 @@ Phase 1 only ensures Live remains reachable as a primary mode and that Today can
 - [x] Persist plan ids on MatchRecord / live state
 - [x] Live chrome plan label + Snap recv
 - [x] Docs: Rotations, Live Match, ROADMAP, blueprint, PR note
+- [x] Typecheck + build green on feature branch
+- [x] Draft PR (do not merge until approved)
+
+---
+
+## Phase 14 implementation checklist
+
+- [x] Workspace EventAvailability / EventAttendance + hydrate
+- [x] Schedule RSVP editor + agenda chips
+- [x] Practice attendance roll call + seed from RSVP
+- [x] Today Hub RSVP / short-bench alerts
+- [x] Docs: Availability feature, Schedule, Practice, ROADMAP, blueprint, PR note
 - [x] Typecheck + build green on feature branch
 - [x] Draft PR (do not merge until approved)
