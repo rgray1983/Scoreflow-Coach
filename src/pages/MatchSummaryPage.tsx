@@ -5,8 +5,8 @@ import { useWorkspace } from '../context/WorkspaceContext';
 import {
   buildMatchResultLine,
   drawMatchResultCard,
-  MATCH_CARD_HEIGHT,
   MATCH_CARD_WIDTH,
+  matchResultCardHeight,
   saveMatchResultCard
 } from '../features/exports';
 import {
@@ -19,6 +19,8 @@ import {
 } from '../features/match-summary';
 import { practiceHandoffPath } from '../features/practice';
 import { formatDate, formatTime } from '../lib/dateFormat';
+
+const CARD_ROSTER_STATUSES = new Set(['active', 'limited', 'guest', 'injured', 'away']);
 
 export default function MatchSummaryPage() {
   const { matchId = '' } = useParams();
@@ -60,18 +62,27 @@ export default function MatchSummaryPage() {
     const ensure = (playerId: string) => {
       if (!playerId || byId.has(playerId)) return;
       const player = workspace.players.find((item) => item.id === playerId);
+      if (player?.archived) return;
       const name = player
         ? `${player.preferredName || player.firstName} ${player.lastName}`.trim()
         : 'Player';
       byId.set(playerId, emptyPlayerStats(playerId, name, jerseyByPlayerId[playerId] || '—'));
     };
+    // Full active roster first — card should show the team, not only tagged touches
+    for (const membership of workspace.rosterMemberships) {
+      if (membership.teamId !== match.teamId || membership.seasonId !== match.seasonId) continue;
+      if (!CARD_ROSTER_STATUSES.has(membership.status)) continue;
+      ensure(membership.playerId);
+    }
     for (const playerId of match.startingPlayerIds ?? []) ensure(playerId);
     if (match.liberoPlayerId) ensure(match.liberoPlayerId);
     for (const playerId of match.runtime?.courtIds ?? []) ensure(playerId);
+    for (const playerId of match.runtime?.benchIds ?? []) ensure(playerId);
     return [...byId.values()].sort(
       (a, b) => b.totalTouches - a.totalTouches || b.kills - a.kills || a.name.localeCompare(b.name)
     );
-  }, [match, playerStats, workspace.players, jerseyByPlayerId]);
+  }, [match, playerStats, workspace.players, workspace.rosterMemberships, jerseyByPlayerId]);
+  const cardHeight = matchResultCardHeight(cardPlayers.length);
   const totals = useMemo(
     () => (match ? buildMatchTotals(match.events ?? [], match.sets ?? []) : buildMatchTotals([], [])),
     [match]
@@ -255,7 +266,7 @@ export default function MatchSummaryPage() {
             ref={cardCanvasRef}
             className="summary-card-canvas"
             width={MATCH_CARD_WIDTH}
-            height={MATCH_CARD_HEIGHT}
+            height={cardHeight}
             aria-label={`${teamName} vs ${summaryMatch.opponent || 'Opponent'} result card`}
           />
         </div>

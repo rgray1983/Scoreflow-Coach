@@ -26,6 +26,8 @@ export {
   drawMatchResultCard,
   saveMatchResultCard,
   buildMatchResultLine,
+  matchResultCardHeight,
+  matchResultCardRowMetrics,
   MATCH_CARD_WIDTH,
   MATCH_CARD_HEIGHT
 } from './matchCard';

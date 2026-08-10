@@ -31,7 +31,8 @@ Focus chips and “Send to practice” open `/practice?fromMatch=<id>&focus=<opt
 
 ## Result card (Phase 15)
 
-- Canvas match result graphic with team accent, set pills, key totals, top touches
+- Canvas match result graphic with team accent, set pills, key totals, and the full active roster (not a top-5 list)
+- Players without tagged touches still appear with zeros so the court six and bench are visible
 - **Save image** (share sheet on mobile when available; PNG download fallback)
 - **Copy result** one-liner for group chat
 

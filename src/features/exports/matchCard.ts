@@ -8,7 +8,25 @@ import {
 import { slugFilename } from './download';
 
 export const MATCH_CARD_WIDTH = 1080;
-export const MATCH_CARD_HEIGHT = 1420;
+
+/** Vertical rhythm for the player list on the share card. */
+export function matchResultCardRowMetrics(playerCount: number): { rowH: number; rowGap: number } {
+  if (playerCount > 10) return { rowH: 54, rowGap: 62 };
+  if (playerCount > 6) return { rowH: 58, rowGap: 66 };
+  return { rowH: 70, rowGap: 78 };
+}
+
+/** Canvas height grows with the full team list — no hard player cap. */
+export function matchResultCardHeight(playerCount: number): number {
+  const pad = 56;
+  const chipY = pad + 310 + 240;
+  const listStart = chipY + 170;
+  const { rowGap } = matchResultCardRowMetrics(playerCount);
+  const listHeight = playerCount === 0 ? 60 : playerCount * rowGap;
+  return Math.ceil(listStart + listHeight + 80);
+}
+
+export const MATCH_CARD_HEIGHT = matchResultCardHeight(9);
 
 export type MatchResultCardInput = {
   teamName: string;
@@ -91,31 +109,33 @@ export function drawMatchResultCard(
   input: MatchResultCardInput,
   target?: HTMLCanvasElement
 ): HTMLCanvasElement {
+  const { teamName, seasonName, accent, match, setsFor, setsAgainst, totals, leaders, dateLabel, venueLabel } =
+    input;
+  const roster = leaders;
+  const cardHeight = matchResultCardHeight(roster.length);
   const canvas = target ?? document.createElement('canvas');
   canvas.width = MATCH_CARD_WIDTH;
-  canvas.height = MATCH_CARD_HEIGHT;
+  canvas.height = cardHeight;
   const ctx = canvas.getContext('2d');
   if (!ctx) return canvas;
 
-  const { teamName, seasonName, accent, match, setsFor, setsAgainst, totals, leaders, dateLabel, venueLabel } =
-    input;
   const pad = 56;
   const opponent = match.opponent || 'Opponent';
   const won = match.winner === 'home';
   const lost = match.winner === 'away';
 
-  const bg = ctx.createLinearGradient(0, 0, MATCH_CARD_WIDTH, MATCH_CARD_HEIGHT);
+  const bg = ctx.createLinearGradient(0, 0, MATCH_CARD_WIDTH, cardHeight);
   bg.addColorStop(0, '#1a1d24');
   bg.addColorStop(0.5, '#12141a');
   bg.addColorStop(1, '#0c0e12');
   ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, MATCH_CARD_WIDTH, MATCH_CARD_HEIGHT);
+  ctx.fillRect(0, 0, MATCH_CARD_WIDTH, cardHeight);
 
   const glow = ctx.createRadialGradient(MATCH_CARD_WIDTH * 0.85, 90, 20, MATCH_CARD_WIDTH * 0.85, 90, 380);
   glow.addColorStop(0, hexToRgba(accent, 0.34));
   glow.addColorStop(1, hexToRgba(accent, 0));
   ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, MATCH_CARD_WIDTH, MATCH_CARD_HEIGHT);
+  ctx.fillRect(0, 0, MATCH_CARD_WIDTH, cardHeight);
 
   ctx.fillStyle = 'rgba(255,255,255,0.55)';
   ctx.font = '700 28px system-ui, -apple-system, Segoe UI, sans-serif';
@@ -212,16 +232,14 @@ export function drawMatchResultCard(
     ctx.fillText(value, x + 14, chipY + 84);
   });
 
-  // Players — starting six + anyone with tagged touches (not a top-5 cap)
+  // Full team roster — court + bench, including zeros (not a top-N leaders list)
   let y = chipY + 150;
   ctx.fillStyle = 'rgba(255,255,255,0.5)';
   ctx.font = '700 22px system-ui, -apple-system, Segoe UI, sans-serif';
-  ctx.fillText('PLAYERS', pad, y);
+  ctx.fillText('TEAM', pad, y);
   y += 20;
 
-  const roster = leaders.slice(0, 8);
-  const rowH = roster.length > 6 ? 62 : 70;
-  const rowGap = roster.length > 6 ? 70 : 78;
+  const { rowH, rowGap } = matchResultCardRowMetrics(roster.length);
   if (roster.length === 0) {
     ctx.fillStyle = 'rgba(255,255,255,0.45)';
     ctx.font = '600 26px system-ui, -apple-system, Segoe UI, sans-serif';
@@ -249,7 +267,7 @@ export function drawMatchResultCard(
 
   ctx.fillStyle = 'rgba(255,255,255,0.35)';
   ctx.font = '600 22px system-ui, -apple-system, Segoe UI, sans-serif';
-  ctx.fillText('Match result · ScoreFlow Coach', pad, MATCH_CARD_HEIGHT - 40);
+  ctx.fillText('Match result · ScoreFlow Coach', pad, cardHeight - 40);
 
   return canvas;
 }
