@@ -3,6 +3,7 @@ export {
   buildPlayerStats,
   buildMatchTotals,
   buildPracticeFocus,
-  setScoreline
+  setScoreline,
+  emptyPlayerStats
 } from './stats';
 export type { PlayerMatchStats, MatchTotals, PracticeFocus, StatActionName } from './stats';

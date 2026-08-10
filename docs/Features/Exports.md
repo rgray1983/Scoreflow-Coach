@@ -38,3 +38,10 @@ Give coaches a local way to take season Reports off-device (CSV + shareable imag
 - Browser print / PDF generation
 - Cloud sync of exports
 - Heat maps / AI scouting narratives
+
+## Match result cards (Phase 15)
+
+- Per-match canvas graphic from Match Summary (`src/features/exports/matchCard.ts`)
+- Lists the active season roster (court + bench) with per-player K/A/D/B; canvas height grows with roster size
+- Same Save image / share-sheet pattern as the season report card
+- Copyable one-line result text for Messages / group chat

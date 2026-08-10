@@ -1,20 +1,32 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, Navigate, useParams } from 'react-router-dom';
 import ContextBar from '../components/ContextBar';
 import { useWorkspace } from '../context/WorkspaceContext';
 import {
+  buildMatchResultLine,
+  drawMatchResultCard,
+  MATCH_CARD_WIDTH,
+  matchResultCardHeight,
+  saveMatchResultCard
+} from '../features/exports';
+import {
   buildMatchTotals,
   buildPlayerStats,
   buildPracticeFocus,
-  setScoreline
+  emptyPlayerStats,
+  setScoreline,
+  type PlayerMatchStats
 } from '../features/match-summary';
 import { practiceHandoffPath } from '../features/practice';
 import { formatDate, formatTime } from '../lib/dateFormat';
+
+const CARD_ROSTER_STATUSES = new Set(['active', 'limited', 'guest', 'injured', 'away']);
 
 export default function MatchSummaryPage() {
   const { matchId = '' } = useParams();
   const workspace = useWorkspace();
   const match = workspace.matches.find((item) => item.id === matchId);
+  const cardCanvasRef = useRef<HTMLCanvasElement>(null);
 
   const jerseyByPlayerId = useMemo(() => {
     const map: Record<string, string> = {};
@@ -28,30 +40,140 @@ export default function MatchSummaryPage() {
 
   const [notes, setNotes] = useState('');
   const [notesSaved, setNotesSaved] = useState(false);
+  const [imageFlash, setImageFlash] = useState<string | null>(null);
+  const [copiedLine, setCopiedLine] = useState(false);
 
   useEffect(() => {
     setNotes(match?.coachNotes ?? '');
   }, [match?.id, match?.coachNotes]);
 
-  if (!match) {
+  const teamName = workspace.activeTeam?.name ?? 'Home';
+  const seasonName = workspace.activeSeason?.name ?? 'Season';
+  const accent = workspace.activeTeam?.primaryColor ?? '#ef3340';
+
+  const score = useMemo(() => (match ? setScoreline(match) : { home: 0, away: 0 }), [match]);
+  const playerStats = useMemo(
+    () => (match ? buildPlayerStats(match.events ?? [], workspace.players, jerseyByPlayerId) : []),
+    [match, workspace.players, jerseyByPlayerId]
+  );
+  const cardPlayers = useMemo(() => {
+    if (!match) return [] as PlayerMatchStats[];
+    const byId = new Map(playerStats.map((row) => [row.playerId, row]));
+    const ensure = (playerId: string) => {
+      if (!playerId || byId.has(playerId)) return;
+      const player = workspace.players.find((item) => item.id === playerId);
+      if (player?.archived) return;
+      const name = player
+        ? `${player.preferredName || player.firstName} ${player.lastName}`.trim()
+        : 'Player';
+      byId.set(playerId, emptyPlayerStats(playerId, name, jerseyByPlayerId[playerId] || '—'));
+    };
+    // Full active roster first — card should show the team, not only tagged touches
+    for (const membership of workspace.rosterMemberships) {
+      if (membership.teamId !== match.teamId || membership.seasonId !== match.seasonId) continue;
+      if (!CARD_ROSTER_STATUSES.has(membership.status)) continue;
+      ensure(membership.playerId);
+    }
+    for (const playerId of match.startingPlayerIds ?? []) ensure(playerId);
+    if (match.liberoPlayerId) ensure(match.liberoPlayerId);
+    for (const playerId of match.runtime?.courtIds ?? []) ensure(playerId);
+    for (const playerId of match.runtime?.benchIds ?? []) ensure(playerId);
+    return [...byId.values()].sort(
+      (a, b) => b.totalTouches - a.totalTouches || b.kills - a.kills || a.name.localeCompare(b.name)
+    );
+  }, [match, playerStats, workspace.players, workspace.rosterMemberships, jerseyByPlayerId]);
+  const cardHeight = matchResultCardHeight(cardPlayers.length);
+  const totals = useMemo(
+    () => (match ? buildMatchTotals(match.events ?? [], match.sets ?? []) : buildMatchTotals([], [])),
+    [match]
+  );
+  const focuses = useMemo(() => buildPracticeFocus(totals, playerStats), [totals, playerStats]);
+  const scheduled = useMemo(
+    () => workspace.scheduleEvents.find((event) => event.id === match?.scheduleEventId),
+    [workspace.scheduleEvents, match?.scheduleEventId]
+  );
+  const dateLabel = scheduled
+    ? formatDate(scheduled.date)
+    : match?.completedAt
+      ? formatDate(match.completedAt.slice(0, 10))
+      : '';
+  const venueLabel = scheduled?.venue || '';
+  const resultLine = useMemo(
+    () =>
+      match
+        ? buildMatchResultLine({
+            teamName,
+            opponent: match.opponent,
+            setsFor: score.home,
+            setsAgainst: score.away,
+            sets: match.sets,
+            winner: match.winner
+          })
+        : '',
+    [match, teamName, score.home, score.away]
+  );
+
+  const cardInput = useMemo(() => {
+    if (!match) return null;
+    return {
+      teamName,
+      seasonName,
+      accent,
+      match,
+      setsFor: score.home,
+      setsAgainst: score.away,
+      totals,
+      leaders: cardPlayers,
+      dateLabel,
+      venueLabel
+    };
+  }, [match, teamName, seasonName, accent, score.home, score.away, totals, cardPlayers, dateLabel, venueLabel]);
+
+  useEffect(() => {
+    if (!cardInput || !cardCanvasRef.current) return;
+    drawMatchResultCard(cardInput, cardCanvasRef.current);
+  }, [cardInput]);
+
+  if (!match || !cardInput) {
     return <Navigate replace to="/review" />;
   }
 
   const summaryMatch = match;
-  const teamName = workspace.activeTeam?.name ?? 'Home';
-  const score = setScoreline(summaryMatch);
-  const playerStats = buildPlayerStats(summaryMatch.events ?? [], workspace.players, jerseyByPlayerId);
-  const totals = buildMatchTotals(summaryMatch.events ?? [], summaryMatch.sets ?? []);
-  const focuses = buildPracticeFocus(totals, playerStats);
-  const scheduled = workspace.scheduleEvents.find((event) => event.id === summaryMatch.scheduleEventId);
+  const shareCard = cardInput;
   const timeline = [...(summaryMatch.events ?? [])].slice(0, 40);
-  const winnerLabel = summaryMatch.winner === 'home' ? teamName : summaryMatch.winner === 'away' ? summaryMatch.opponent : 'Result open';
-  const accent = workspace.activeTeam?.primaryColor ?? '#ef3340';
+  const winnerLabel =
+    summaryMatch.winner === 'home'
+      ? teamName
+      : summaryMatch.winner === 'away'
+        ? summaryMatch.opponent
+        : 'Result open';
 
   function saveNotes() {
     workspace.updateMatch(summaryMatch.id, { coachNotes: notes.trim() });
     setNotesSaved(true);
     window.setTimeout(() => setNotesSaved(false), 1200);
+  }
+
+  async function saveImage() {
+    try {
+      const result = await saveMatchResultCard(shareCard);
+      setImageFlash(result === 'shared' ? 'Shared' : 'Saved image');
+      window.setTimeout(() => setImageFlash(null), 1800);
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      setImageFlash('Could not save');
+      window.setTimeout(() => setImageFlash(null), 1800);
+    }
+  }
+
+  async function copyResultLine() {
+    try {
+      await navigator.clipboard.writeText(resultLine);
+      setCopiedLine(true);
+      window.setTimeout(() => setCopiedLine(false), 1400);
+    } catch {
+      setCopiedLine(false);
+    }
   }
 
   return (
@@ -64,15 +186,22 @@ export default function MatchSummaryPage() {
             <span className={`live-dot${summaryMatch.status === 'completed' ? '' : ' is-live'}`} />
             <span>{summaryMatch.status === 'completed' ? 'Completed match' : 'Open for correction'}</span>
           </div>
-          <p className="eyebrow">{workspace.activeSeason?.name ?? 'Season'}</p>
+          <p className="eyebrow">{seasonName}</p>
           <h2>{teamName} vs {summaryMatch.opponent || 'Opponent'}</h2>
           <p className="hero-summary">
             {winnerLabel}{summaryMatch.winner ? ' wins' : ''} · {score.home}–{score.away} sets
-            {scheduled ? ` · ${formatDate(scheduled.date)}${scheduled.startTime ? ` · ${formatTime(scheduled.startTime)}` : ''}` : summaryMatch.completedAt ? ` · ${formatDate(summaryMatch.completedAt.slice(0, 10))}` : ''}
-            {scheduled?.venue ? ` · ${scheduled.venue}` : ''}
+            {dateLabel ? ` · ${dateLabel}` : ''}
+            {scheduled?.startTime ? ` · ${formatTime(scheduled.startTime)}` : ''}
+            {venueLabel ? ` · ${venueLabel}` : ''}
           </p>
           <div className="hero-actions">
             <NavLink className="button button-primary" to={`/live-match?reopen=${summaryMatch.id}`}>Reopen match</NavLink>
+            <button className="button button-quiet" type="button" onClick={saveImage}>
+              {imageFlash ?? 'Save image'}
+            </button>
+            <button className="button button-quiet" type="button" onClick={copyResultLine}>
+              {copiedLine ? 'Copied line' : 'Copy result'}
+            </button>
             <NavLink className="button button-quiet" to={practiceHandoffPath(summaryMatch.id)}>Send to practice</NavLink>
             <NavLink className="button button-quiet" to="/reports">Season report</NavLink>
             <NavLink className="button button-quiet" to="/trends">Trends</NavLink>
@@ -94,8 +223,13 @@ export default function MatchSummaryPage() {
           </div>
           <div className="summary-set-pills">
             {(summaryMatch.sets ?? []).map((set) => (
-              <span key={set.number} className={set.winner === 'home' ? 'is-home' : set.winner === 'away' ? 'is-away' : ''}>
-                S{set.number} {set.homeScore}–{set.awayScore}
+              <span
+                key={set.number}
+                className={`summary-set-pill${set.winner === 'home' ? ' is-home' : set.winner === 'away' ? ' is-away' : ''}`}
+              >
+                <span>
+                  S{set.number} {set.homeScore}–{set.awayScore}
+                </span>
               </span>
             ))}
             {(summaryMatch.sets ?? []).length === 0 && <span>No set records</span>}
@@ -106,6 +240,36 @@ export default function MatchSummaryPage() {
             <span>{(summaryMatch.events ?? []).length} events</span>
           </div>
         </aside>
+      </section>
+
+      <section className="panel summary-share-card" aria-label="Match result image">
+        <div className="panel-heading compact">
+          <div>
+            <p className="eyebrow">Share</p>
+            <h3>Match result card</h3>
+          </div>
+          <div className="summary-share-actions">
+            <button className="button button-quiet" type="button" onClick={copyResultLine}>
+              {copiedLine ? 'Copied line' : 'Copy result'}
+            </button>
+            <button className="button button-quiet" type="button" onClick={saveImage}>
+              {imageFlash ?? 'Save image'}
+            </button>
+          </div>
+        </div>
+        <p className="summary-share-hint">
+          One visual for Messages, Photos, or AirDrop. On mobile, Save image opens the share sheet when available.
+        </p>
+        <p className="summary-result-line">{resultLine}</p>
+        <div className="summary-card-preview">
+          <canvas
+            ref={cardCanvasRef}
+            className="summary-card-canvas"
+            width={MATCH_CARD_WIDTH}
+            height={cardHeight}
+            aria-label={`${teamName} vs ${summaryMatch.opponent || 'Opponent'} result card`}
+          />
+        </div>
       </section>
 
       <section className="summary-metrics">
