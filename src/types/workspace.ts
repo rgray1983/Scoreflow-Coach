@@ -2,12 +2,15 @@ export type OrganizationType = 'school' | 'club' | 'independent';
 export type SeasonStatus = 'active' | 'upcoming' | 'completed' | 'archived';
 export type PlayerStatus = 'active' | 'limited' | 'injured' | 'away' | 'inactive' | 'graduated' | 'guest';
 export type DominantHand = 'right' | 'left' | 'ambidextrous';
-export type ScheduleEventType = 'match' | 'practice' | 'tournament' | 'scrimmage' | 'team-event';
+export type ScheduleEventType = 'match' | 'practice' | 'tournament' | 'scrimmage' | 'team-event' | 'tryout';
 export type ScheduleEventStatus = 'draft' | 'scheduled' | 'changed' | 'cancelled' | 'completed';
 export type ScheduleLocationType = 'home' | 'away' | 'neutral';
 export type MatchFormat = 'best-of-3' | 'best-of-5';
 export type MatchStatus = 'setup' | 'live' | 'completed';
 export type MatchSide = 'home' | 'away';
+export type TryoutSessionStatus = 'draft' | 'open' | 'evaluating' | 'closed';
+export type TryoutDecision = 'pending' | 'accepted' | 'waitlist' | 'declined';
+export type TryoutRecommendation = '' | 'strong-yes' | 'yes' | 'maybe' | 'no';
 
 export type Organization = { id:string; name:string; type:OrganizationType; city:string; state:string; archived:boolean; createdAt:string };
 export type Team = {
@@ -93,6 +96,44 @@ export type MatchRecord = {
   updatedAt:string;
 };
 
+export type TryoutSession = {
+  id: string;
+  teamId: string;
+  seasonId: string;
+  scheduleEventId: string;
+  title: string;
+  date: string;
+  startTime: string;
+  venue: string;
+  capacity: number;
+  status: TryoutSessionStatus;
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type TryoutCandidate = {
+  id: string;
+  sessionId: string;
+  firstName: string;
+  lastName: string;
+  preferredName: string;
+  graduationYear: string;
+  height: string;
+  positionInterest: string;
+  notes: string;
+  tryoutNumber: string;
+  checkedIn: boolean;
+  decision: TryoutDecision;
+  recommendation: TryoutRecommendation;
+  recommendedPosition: string;
+  ratings: Record<string, number>;
+  evaluationNotes: string;
+  convertedPlayerId: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type WorkspaceData = {
   organizations: Organization[];
   teams: Team[];
@@ -101,6 +142,8 @@ export type WorkspaceData = {
   rosterMemberships: RosterMembership[];
   scheduleEvents: ScheduleEvent[];
   matches: MatchRecord[];
+  tryoutSessions: TryoutSession[];
+  tryoutCandidates: TryoutCandidate[];
   activeOrganizationId: string;
   activeTeamId: string;
   activeSeasonId: string;
@@ -122,3 +165,23 @@ export type PlayerInput = Pick<Player,'organizationId'|'firstName'|'lastName'|'p
 export type RosterMembershipInput = Pick<RosterMembership,'playerId'|'teamId'|'seasonId'|'jerseyNumber'|'position'|'status'|'captain'|'libero'|'starter'|'notes'>;
 export type ScheduleEventInput = Pick<ScheduleEvent,'teamId'|'seasonId'|'type'|'title'|'date'|'startTime'|'arrivalTime'|'endTime'|'opponent'|'locationType'|'venue'|'address'|'court'|'travelNotes'|'notes'|'status'>;
 export type MatchInput = Pick<MatchRecord,'scheduleEventId'|'teamId'|'seasonId'|'opponent'|'locationType'|'format'|'regularSetTarget'|'decidingSetTarget'|'winByTwo'|'initialServe'|'startingPlayerIds'|'liberoPlayerId'>;
+export type TryoutSessionInput = Pick<TryoutSession, 'teamId' | 'seasonId' | 'scheduleEventId' | 'title' | 'date' | 'startTime' | 'venue' | 'capacity' | 'status' | 'notes'>;
+export type TryoutCandidateInput = Pick<
+  TryoutCandidate,
+  | 'sessionId'
+  | 'firstName'
+  | 'lastName'
+  | 'preferredName'
+  | 'graduationYear'
+  | 'height'
+  | 'positionInterest'
+  | 'notes'
+  | 'tryoutNumber'
+  | 'checkedIn'
+  | 'decision'
+  | 'recommendation'
+  | 'recommendedPosition'
+  | 'ratings'
+  | 'evaluationNotes'
+  | 'convertedPlayerId'
+>;

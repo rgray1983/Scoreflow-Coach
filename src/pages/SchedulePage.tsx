@@ -7,11 +7,25 @@ import { useWorkspace } from '../context/WorkspaceContext';
 import type { ScheduleEvent, ScheduleEventInput, ScheduleEventStatus, ScheduleEventType, ScheduleLocationType } from '../types/workspace';
 
 type ScheduleView = 'agenda' | 'month' | 'upcoming';
-const eventTypes: ScheduleEventType[] = ['match', 'practice', 'tournament', 'scrimmage', 'team-event'];
+const eventTypes: ScheduleEventType[] = ['match', 'practice', 'tournament', 'scrimmage', 'team-event', 'tryout'];
 const eventStatuses: ScheduleEventStatus[] = ['draft', 'scheduled', 'changed', 'cancelled', 'completed'];
 const locationTypes: ScheduleLocationType[] = ['home', 'away', 'neutral'];
-const typeLabels: Record<ScheduleEventType, string> = { match: 'Match', practice: 'Practice', tournament: 'Tournament', scrimmage: 'Scrimmage', 'team-event': 'Team Event' };
-const typeIcons: Record<ScheduleEventType, string> = { match: 'M', practice: 'P', tournament: 'T', scrimmage: 'S', 'team-event': 'E' };
+const typeLabels: Record<ScheduleEventType, string> = {
+  match: 'Match',
+  practice: 'Practice',
+  tournament: 'Tournament',
+  scrimmage: 'Scrimmage',
+  'team-event': 'Team Event',
+  tryout: 'Tryout'
+};
+const typeIcons: Record<ScheduleEventType, string> = {
+  match: 'M',
+  practice: 'P',
+  tournament: 'T',
+  scrimmage: 'S',
+  'team-event': 'E',
+  tryout: 'Y'
+};
 const timeOptions = [{ value: '', label: 'Not set' }, ...Array.from({ length: 96 }, (_, index) => {
   const hour = Math.floor(index / 4); const minute = (index % 4) * 15;
   const value = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;

@@ -1,9 +1,11 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type {
   CoachProfileInput, MatchInput, MatchRecord, Organization, OrganizationInput, Player, PlayerInput, RosterMembership, RosterMembershipInput,
-  ScheduleEvent, ScheduleEventInput, Season, SeasonInput, Team, TeamInput, TeamUpdateInput, WorkspaceData
+  ScheduleEvent, ScheduleEventInput, Season, SeasonInput, Team, TeamInput, TeamUpdateInput, TryoutCandidate, TryoutCandidateInput,
+  TryoutSession, TryoutSessionInput, WorkspaceData
 } from '../types/workspace';
 import { DEFAULT_COACH_PROFILE, DEFAULT_TEAM_SETTINGS, hydrateCoachProfile, hydrateTeam } from '../features/settings';
+import { emptyRatings } from '../features/tryouts';
 
 const STORAGE_KEY = 'scoreflow-coach-workspace-v1';
 const now = new Date().toISOString();
@@ -51,6 +53,8 @@ const seedWorkspace: WorkspaceData = {
     { id: 'event-home-match', teamId: 'team-varsity', seasonId: 'season-2026', type: 'match', title: 'Home vs. Camden', date: '2026-08-12', startTime: '18:00', arrivalTime: '16:45', endTime: '', opponent: 'Camden Bulldogs', locationType: 'home', venue: 'Hartsville High School Gym', address: '', court: 'Main Court', travelNotes: '', notes: '', status: 'scheduled', createdAt: now, updatedAt: now }
   ],
   matches: [],
+  tryoutSessions: [],
+  tryoutCandidates: [],
   activeOrganizationId: 'org-hartsville', activeTeamId: 'team-varsity', activeSeasonId: 'season-2026',
   coachProfile: { ...DEFAULT_COACH_PROFILE }
 };
@@ -64,6 +68,12 @@ type WorkspaceContextValue = WorkspaceData & {
   addRosterMembership: (input: RosterMembershipInput) => void; updateRosterMembership: (id: string, input: RosterMembershipInput) => void;
   addScheduleEvent: (input: ScheduleEventInput) => string; updateScheduleEvent: (id: string, input: ScheduleEventInput) => void; deleteScheduleEvent: (id: string) => void;
   addMatch: (input: MatchInput) => string; updateMatch: (id: string, input: Partial<MatchRecord>) => void;
+  addTryoutSession: (input: TryoutSessionInput) => string;
+  updateTryoutSession: (id: string, input: Partial<TryoutSession>) => void;
+  deleteTryoutSession: (id: string) => void;
+  addTryoutCandidate: (input: TryoutCandidateInput) => string;
+  updateTryoutCandidate: (id: string, input: Partial<TryoutCandidate>) => void;
+  deleteTryoutCandidate: (id: string) => void;
   setActiveOrganization: (id: string) => void; setActiveTeam: (id: string) => void; setActiveSeason: (id: string) => void;
   archiveOrganization: (id: string) => void; archiveTeam: (id: string) => void; archiveSeason: (id: string) => void; archivePlayer: (id: string) => void;
 };
@@ -90,6 +100,31 @@ function readWorkspace(): WorkspaceData {
         events: match.events ?? [],
         sets: match.sets ?? [],
         coachNotes: match.coachNotes ?? ''
+      })),
+      tryoutSessions: (parsed.tryoutSessions ?? []).map((session) => ({
+        ...session,
+        scheduleEventId: session.scheduleEventId ?? '',
+        capacity: session.capacity ?? 0,
+        notes: session.notes ?? '',
+        venue: session.venue ?? '',
+        startTime: session.startTime ?? '',
+        status: session.status ?? 'open'
+      })),
+      tryoutCandidates: (parsed.tryoutCandidates ?? []).map((candidate) => ({
+        ...candidate,
+        preferredName: candidate.preferredName ?? '',
+        graduationYear: candidate.graduationYear ?? '',
+        height: candidate.height ?? '',
+        positionInterest: candidate.positionInterest ?? '',
+        notes: candidate.notes ?? '',
+        tryoutNumber: candidate.tryoutNumber ?? '',
+        checkedIn: Boolean(candidate.checkedIn),
+        decision: candidate.decision ?? 'pending',
+        recommendation: candidate.recommendation ?? '',
+        recommendedPosition: candidate.recommendedPosition ?? '',
+        ratings: candidate.ratings ?? emptyRatings(),
+        evaluationNotes: candidate.evaluationNotes ?? '',
+        convertedPlayerId: candidate.convertedPlayerId ?? ''
       })),
       coachProfile: hydrateCoachProfile(parsed.coachProfile ?? seedWorkspace.coachProfile)
     };
@@ -128,6 +163,45 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       deleteScheduleEvent: (id) => setWorkspace((c) => ({ ...c, scheduleEvents: c.scheduleEvents.filter((x) => x.id !== id) })),
       addMatch: (input) => { const stamp=new Date().toISOString(); const item:MatchRecord={...input,id:makeId('match'),status:'setup',sets:[],events:[],coachNotes:'',winner:'',startedAt:'',completedAt:'',updatedAt:stamp}; setWorkspace((c)=>({...c,matches:[...c.matches,item]})); return item.id; },
       updateMatch: (id,input) => setWorkspace((c)=>({...c,matches:c.matches.map((match)=>match.id===id?{...match,...input,updatedAt:new Date().toISOString()}:match)})),
+      addTryoutSession: (input) => {
+        const stamp = new Date().toISOString();
+        const item: TryoutSession = { ...input, id: makeId('tryout'), createdAt: stamp, updatedAt: stamp };
+        setWorkspace((c) => ({ ...c, tryoutSessions: [...c.tryoutSessions, item] }));
+        return item.id;
+      },
+      updateTryoutSession: (id, input) => setWorkspace((c) => ({
+        ...c,
+        tryoutSessions: c.tryoutSessions.map((session) =>
+          session.id === id ? { ...session, ...input, updatedAt: new Date().toISOString() } : session
+        )
+      })),
+      deleteTryoutSession: (id) => setWorkspace((c) => ({
+        ...c,
+        tryoutSessions: c.tryoutSessions.filter((session) => session.id !== id),
+        tryoutCandidates: c.tryoutCandidates.filter((candidate) => candidate.sessionId !== id)
+      })),
+      addTryoutCandidate: (input) => {
+        const stamp = new Date().toISOString();
+        const item: TryoutCandidate = {
+          ...input,
+          id: makeId('candidate'),
+          ratings: input.ratings ?? emptyRatings(),
+          createdAt: stamp,
+          updatedAt: stamp
+        };
+        setWorkspace((c) => ({ ...c, tryoutCandidates: [...c.tryoutCandidates, item] }));
+        return item.id;
+      },
+      updateTryoutCandidate: (id, input) => setWorkspace((c) => ({
+        ...c,
+        tryoutCandidates: c.tryoutCandidates.map((candidate) =>
+          candidate.id === id ? { ...candidate, ...input, updatedAt: new Date().toISOString() } : candidate
+        )
+      })),
+      deleteTryoutCandidate: (id) => setWorkspace((c) => ({
+        ...c,
+        tryoutCandidates: c.tryoutCandidates.filter((candidate) => candidate.id !== id)
+      })),
       setActiveOrganization: (id) => { const nextTeam = workspace.teams.find((x) => x.organizationId === id && !x.archived); const nextSeason = nextTeam ? workspace.seasons.find((x) => x.teamId === nextTeam.id && !x.archived) : undefined; setWorkspace((c) => ({ ...c, activeOrganizationId: id, activeTeamId: nextTeam?.id ?? '', activeSeasonId: nextSeason?.id ?? '' })); },
       setActiveTeam: (id) => { const team = workspace.teams.find((x) => x.id === id); const nextSeason = workspace.seasons.find((x) => x.teamId === id && !x.archived); setWorkspace((c) => ({ ...c, activeOrganizationId: team?.organizationId ?? c.activeOrganizationId, activeTeamId: id, activeSeasonId: nextSeason?.id ?? '' })); },
       setActiveSeason: (id) => setWorkspace((c) => ({ ...c, activeSeasonId: id })),

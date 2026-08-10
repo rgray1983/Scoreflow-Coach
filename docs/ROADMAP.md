@@ -13,8 +13,9 @@ See `docs/AUDIT_2026-08-05.md` for the full status matrix.
 6. Practice linked to match pain points (Phase 5)
 7. Settings / branding / defaults (Phase 6)
 8. Reports from permanent match events (Phase 7)
-9. Tryouts, Team Portal, advanced analytics (later)
-10. Final PWA polish, offline behavior, accessibility, and release readiness
+9. Tryouts — sessions, evaluation, roster conversion (Phase 8)
+10. Team Portal, advanced analytics (later)
+11. Final PWA polish, offline sync engine, accessibility, and release readiness
 
 Canonical screen plan: `docs/REDESIGN_BLUEPRINT.md`.
 
@@ -81,16 +82,23 @@ Canonical screen plan: `docs/REDESIGN_BLUEPRINT.md`.
 - Coach profile for shell identity
 - Settings route + shell footer entry
 
-### Next — Reports from permanent match events (Phase 7)
+### Done — Phase 7 Reports from permanent match events
 
 - Season record + team totals from completed matches
 - Match log into Match Summary
 - Player season sheet + touch leaders
 - Copyable season brief
 
+### Next — Tryouts (Phase 8)
+
+- Tryout sessions linked to schedule (`type: tryout`)
+- Coach-entered candidates, check-in, 1–5 ratings
+- Accept / waitlist / decline
+- Accept & add to roster (Player + membership)
+
 ### Later
 
-- Tryouts (QR signup → evaluation → convert to player)
+- Public QR registration + hosted forms
 - Team portal sharing
 - Offline sync engine
 - Advanced analytics and AI assists

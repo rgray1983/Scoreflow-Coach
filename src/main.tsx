@@ -25,6 +25,7 @@ import './rotations.css';
 import './match-summary.css';
 import './settings.css';
 import './reports.css';
+import './tryouts.css';
 
 try {
   registerSW({ immediate: true });
