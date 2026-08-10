@@ -47,3 +47,9 @@ Focus heuristics remain owned by `src/features/match-summary` (`buildPracticeFoc
 - Live timers during practice
 
 Practice planning should remain useful without requiring advanced statistics or an internet connection.
+
+## Attendance (Phase 14)
+
+- Roll call on the open practice: present / late / absent / excused
+- Seed from Schedule RSVP or mark all present
+- Season roster status remains separate

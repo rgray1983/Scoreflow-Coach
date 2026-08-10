@@ -1,12 +1,18 @@
 import { useMemo } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useWorkspace } from '../context/WorkspaceContext';
+import {
+  availabilityForEvent,
+  buildRosterRows,
+  summarizeAvailability
+} from '../features/attendance';
 import { formatDate, formatTime, todayValue } from '../lib/dateFormat';
 import { readLiveMatchSnapshot } from '../lib/liveMatchSnapshot';
 
 export default function TodayPage() {
   const location = useLocation();
-  const { activeOrganization, activeTeam, activeSeason, rosterMemberships, scheduleEvents, matches } = useWorkspace();
+  const workspace = useWorkspace();
+  const { activeOrganization, activeTeam, activeSeason, rosterMemberships, scheduleEvents, matches } = workspace;
   const today = todayValue();
   const liveSnapshot = useMemo(() => readLiveMatchSnapshot(), [location.key]);
   const liveRecord = matches.find((match) => match.teamId === activeTeam?.id && match.seasonId === activeSeason?.id && match.status === 'live');
@@ -22,8 +28,17 @@ export default function TodayPage() {
   const nextMatch = teamEvents.find((event) => event.type === 'match' && event.date >= today && event.status !== 'completed');
   const nextPractice = teamEvents.find((event) => event.type === 'practice' && event.date >= today && event.status !== 'completed');
   const upcoming = teamEvents.filter((event) => event.date >= today).slice(0, 4);
+  const focusEvent = todaysMatch ?? todaysPractice ?? nextMatch ?? nextPractice;
 
   const roster = rosterMemberships.filter((item) => item.teamId === activeTeam?.id && item.seasonId === activeSeason?.id);
+  const rosterRows = useMemo(
+    () => buildRosterRows(rosterMemberships, workspace.players, activeTeam?.id ?? '', activeSeason?.id ?? ''),
+    [rosterMemberships, workspace.players, activeTeam?.id, activeSeason?.id]
+  );
+  const focusAvailability = useMemo(() => {
+    if (!focusEvent) return null;
+    return summarizeAvailability(rosterRows, availabilityForEvent(workspace.eventAvailability, focusEvent.id));
+  }, [focusEvent, rosterRows, workspace.eventAvailability]);
   const available = roster.filter((item) => item.status === 'active').length;
   const starters = roster.filter((item) => item.starter);
   const outPlayers = roster.filter((item) => ['injured', 'away', 'inactive'].includes(item.status));
@@ -55,7 +70,34 @@ export default function TodayPage() {
     alerts.push({ id: 'libero', tone: 'info', title: 'No libero designated', detail: 'Optional, but recommended before Live Match setup.', to: '/rosters' });
   }
   if (outPlayers.length > 0) {
-    alerts.push({ id: 'availability', tone: 'info', title: `${outPlayers.length} player${outPlayers.length === 1 ? '' : 's'} unavailable`, detail: 'Check availability before locking the lineup.', to: '/rosters' });
+    alerts.push({ id: 'season-status', tone: 'info', title: `${outPlayers.length} player${outPlayers.length === 1 ? '' : 's'} unavailable`, detail: 'Season status (injured / away) — separate from event RSVP.', to: '/rosters' });
+  }
+  if (focusEvent && focusAvailability && focusAvailability.total > 0) {
+    if (focusAvailability.out >= 3) {
+      alerts.push({
+        id: 'rsvp-out',
+        tone: 'warn',
+        title: `${focusAvailability.out} out for ${focusEvent.title}`,
+        detail: `${focusAvailability.going} going · ${focusAvailability.maybe} maybe · check the lineup.`,
+        to: '/schedule'
+      });
+    } else if (focusAvailability.responded === 0) {
+      alerts.push({
+        id: 'rsvp-empty',
+        tone: 'info',
+        title: `No RSVPs for ${focusEvent.type === 'match' ? 'next match' : 'next practice'}`,
+        detail: 'Tap the event in Schedule to mark who’s going.',
+        to: '/schedule'
+      });
+    } else if (focusAvailability.going + focusAvailability.maybe < 6 && focusEvent.type === 'match') {
+      alerts.push({
+        id: 'rsvp-short',
+        tone: 'warn',
+        title: 'Short bench for next match',
+        detail: `Only ${focusAvailability.going} marked going (${focusAvailability.maybe} maybe).`,
+        to: '/schedule'
+      });
+    }
   }
 
   const teamLabel = activeTeam ? `${activeTeam.name} · ${activeTeam.level}` : 'No active team';

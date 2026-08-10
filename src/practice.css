@@ -24,3 +24,7 @@
 @media(max-width:900px){
   .practice-match-handoff{grid-template-columns:1fr}
 }
+
+.practice-attendance-card{display:grid;gap:10px}
+.practice-attendance-card .attendance-summary{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.practice-attendance-card .attendance-actions{display:flex;flex-wrap:wrap;gap:8px}

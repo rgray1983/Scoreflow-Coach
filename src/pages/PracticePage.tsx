@@ -1,9 +1,16 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import ContextBar from '../components/ContextBar';
+import EventRosterStatus from '../components/EventRosterStatus';
 import SelectField from '../components/SelectField';
 import SlideOver from '../components/SlideOver';
 import { useWorkspace } from '../context/WorkspaceContext';
+import {
+  attendanceForEvent,
+  buildRosterRows,
+  formatAttendanceCounts,
+  summarizeAttendance
+} from '../features/attendance';
 import {
   PRACTICE_CATEGORIES,
   QUICK_DRILLS,
@@ -19,6 +26,7 @@ import {
   type PracticePlan
 } from '../features/practice';
 import { formatDate, formatTime } from '../lib/dateFormat';
+import type { AttendanceStatus } from '../types/workspace';
 
 export default function PracticePage() {
   const workspace = useWorkspace();
@@ -95,6 +103,19 @@ export default function PracticePage() {
     plans.find((item) => item.eventId === selectedEventId) ??
     emptyPlan(event?.id ?? '', workspace.activeTeamId, workspace.activeSeasonId);
   const total = plan.blocks.reduce((sum, block) => sum + block.duration, 0);
+
+  const roster = useMemo(
+    () => buildRosterRows(workspace.rosterMemberships, workspace.players, workspace.activeTeamId, workspace.activeSeasonId),
+    [workspace.rosterMemberships, workspace.players, workspace.activeTeamId, workspace.activeSeasonId]
+  );
+  const attendanceMap = useMemo(
+    () => (selectedEventId ? attendanceForEvent(workspace.eventAttendance, selectedEventId) : new Map()),
+    [workspace.eventAttendance, selectedEventId]
+  );
+  const attendanceSummary = useMemo(
+    () => summarizeAttendance(roster, attendanceMap),
+    [roster, attendanceMap]
+  );
 
   function showFlash(message: string) {
     setFlash(message);
@@ -236,6 +257,58 @@ export default function PracticePage() {
           <small>{plan.blocks.length} blocks</small>
         </div>
       </section>
+
+      {event ? (
+        <section className="practice-attendance-card panel" aria-label="Practice attendance">
+          <div className="attendance-summary">
+            <div>
+              <p className="eyebrow">Roll call</p>
+              <strong>{formatAttendanceCounts(attendanceSummary)}</strong>
+            </div>
+            <div className="attendance-actions">
+              <button
+                className="button button-quiet"
+                type="button"
+                disabled={roster.length === 0}
+                onClick={() =>
+                  workspace.seedAttendanceFromAvailability(
+                    event.id,
+                    roster.map((row) => row.playerId)
+                  )
+                }
+              >
+                Seed from RSVP
+              </button>
+              <button
+                className="button button-quiet"
+                type="button"
+                disabled={roster.length === 0}
+                onClick={() =>
+                  workspace.markAllPresent(
+                    event.id,
+                    roster.map((row) => row.playerId)
+                  )
+                }
+              >
+                Mark all present
+              </button>
+            </div>
+          </div>
+          <EventRosterStatus
+            mode="attendance"
+            roster={roster}
+            valueFor={(playerId) => attendanceMap.get(playerId)?.status ?? 'unknown'}
+            onChange={(playerId, status: AttendanceStatus) =>
+              workspace.setEventAttendance({
+                eventId: event.id,
+                playerId,
+                status,
+                note: attendanceMap.get(playerId)?.note ?? ''
+              })
+            }
+          />
+        </section>
+      ) : null}
 
       <section className="practice-body">
         <div className="practice-main panel">

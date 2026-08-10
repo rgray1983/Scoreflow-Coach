@@ -37,11 +37,17 @@ Scheduled Match → Pre-match preparation → Starting lineup → Live Match →
 
 Opponent, venue, date, team, season, and roster context must carry forward automatically.
 
+## Availability (Phase 14)
+
+- Coach-entered per-event RSVP: going / maybe / out / unknown
+- Agenda chips show going/out counts
+- Separate from season roster status (injured / away)
+
 ## Later capabilities
 
 - Multi-day tournaments and multiple matches per day
 - Pool and bracket organization
-- Player availability
+- Parent self-RSVP / notifications
 - Attendance
 - Transportation coordination
 - Parent/player notifications

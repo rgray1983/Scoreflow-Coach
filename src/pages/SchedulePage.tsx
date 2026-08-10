@@ -1,10 +1,24 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import ContextBar from '../components/ContextBar';
 import DateField from '../components/DateField';
+import EventRosterStatus from '../components/EventRosterStatus';
 import SelectField from '../components/SelectField';
 import SlideOver from '../components/SlideOver';
 import { useWorkspace } from '../context/WorkspaceContext';
-import type { ScheduleEvent, ScheduleEventInput, ScheduleEventStatus, ScheduleEventType, ScheduleLocationType } from '../types/workspace';
+import {
+  availabilityForEvent,
+  buildRosterRows,
+  formatAvailabilityCounts,
+  summarizeAvailability
+} from '../features/attendance';
+import type {
+  AvailabilityStatus,
+  ScheduleEvent,
+  ScheduleEventInput,
+  ScheduleEventStatus,
+  ScheduleEventType,
+  ScheduleLocationType
+} from '../types/workspace';
 
 type ScheduleView = 'agenda' | 'month' | 'upcoming';
 const eventTypes: ScheduleEventType[] = ['match', 'practice', 'tournament', 'scrimmage', 'team-event', 'tryout'];
@@ -79,9 +93,22 @@ function EventList({ events, onSelect, mode }: { events: ScheduleEvent[]; onSele
 }
 
 function EventRow({ event, onSelect }: { event: ScheduleEvent; onSelect: (id: string) => void }) {
+  const workspace = useWorkspace();
+  const roster = useMemo(
+    () => buildRosterRows(workspace.rosterMemberships, workspace.players, workspace.activeTeamId, workspace.activeSeasonId),
+    [workspace.rosterMemberships, workspace.players, workspace.activeTeamId, workspace.activeSeasonId]
+  );
+  const summary = useMemo(
+    () => summarizeAvailability(roster, availabilityForEvent(workspace.eventAvailability, event.id)),
+    [roster, workspace.eventAvailability, event.id]
+  );
   return <button className={`schedule-row type-${event.type}`} onClick={() => onSelect(event.id)} type="button">
     <span className="event-type-mark">{typeIcons[event.type]}</span>
-    <span className="event-copy"><strong>{event.title}</strong><small>{event.opponent ? `${event.opponent} · ` : ''}{event.venue || 'Location not set'}{event.court ? ` · ${event.court}` : ''}</small></span>
+    <span className="event-copy">
+      <strong>{event.title}</strong>
+      <small>{event.opponent ? `${event.opponent} · ` : ''}{event.venue || 'Location not set'}{event.court ? ` · ${event.court}` : ''}</small>
+      {roster.length > 0 ? <span className="event-rsvp-chip">{formatAvailabilityCounts(summary)}</span> : null}
+    </span>
     <span className="event-time"><strong>{formatTime(event.startTime)}</strong><small>{event.arrivalTime ? `Arrive ${formatTime(event.arrivalTime)}` : typeLabels[event.type]}</small></span>
     <span className={`event-status status-${event.status}`}>{event.status}</span><span className="player-row-arrow">›</span>
   </button>;
@@ -95,11 +122,34 @@ function MonthView({ events, month, onMonthChange, onSelect }: { events: Schedul
 
 function ScheduleEventForm({ event, onDone }: { event?: ScheduleEvent; onDone: () => void }) {
   const workspace = useWorkspace();
+  const roster = useMemo(
+    () => buildRosterRows(workspace.rosterMemberships, workspace.players, workspace.activeTeamId, workspace.activeSeasonId),
+    [workspace.rosterMemberships, workspace.players, workspace.activeTeamId, workspace.activeSeasonId]
+  );
+  const availabilityMap = useMemo(
+    () => (event ? availabilityForEvent(workspace.eventAvailability, event.id) : new Map()),
+    [workspace.eventAvailability, event]
+  );
+  const summary = useMemo(() => summarizeAvailability(roster, availabilityMap), [roster, availabilityMap]);
+
   function submit(formEvent: FormEvent<HTMLFormElement>) {
     formEvent.preventDefault(); const data = new FormData(formEvent.currentTarget);
     const input: ScheduleEventInput = { teamId: workspace.activeTeamId, seasonId: workspace.activeSeasonId, type: String(data.get('type')) as ScheduleEventType, title: String(data.get('title') ?? '').trim(), date: String(data.get('date') ?? ''), startTime: String(data.get('startTime') ?? ''), arrivalTime: String(data.get('arrivalTime') ?? ''), endTime: String(data.get('endTime') ?? ''), opponent: String(data.get('opponent') ?? '').trim(), locationType: String(data.get('locationType')) as ScheduleLocationType, venue: String(data.get('venue') ?? '').trim(), address: String(data.get('address') ?? '').trim(), court: String(data.get('court') ?? '').trim(), travelNotes: String(data.get('travelNotes') ?? '').trim(), notes: String(data.get('notes') ?? '').trim(), status: String(data.get('status')) as ScheduleEventStatus };
     if (event) workspace.updateScheduleEvent(event.id, input); else workspace.addScheduleEvent(input); onDone();
   }
+
+  function setStatus(playerId: string, status: AvailabilityStatus) {
+    if (!event) return;
+    workspace.setEventAvailability({ eventId: event.id, playerId, status, note: availabilityMap.get(playerId)?.note ?? '' });
+  }
+
+  function markAllGoing() {
+    if (!event) return;
+    for (const row of roster) {
+      workspace.setEventAvailability({ eventId: event.id, playerId: row.playerId, status: 'going', note: '' });
+    }
+  }
+
   return <form className="schedule-editor-form" onSubmit={submit}>
     <section><p className="form-section-title">Event</p><div className="editor-grid">
       <label><span>Event type</span><SelectField name="type" defaultValue={event?.type ?? 'match'} options={eventTypes.map((value) => ({ value, label: typeLabels[value] }))} /></label>
@@ -120,6 +170,29 @@ function ScheduleEventForm({ event, onDone }: { event?: ScheduleEvent; onDone: (
       <label className="editor-wide"><span>Travel notes</span><textarea name="travelNotes" defaultValue={event?.travelNotes} rows={2} /></label>
       <label className="editor-wide"><span>Event notes</span><textarea name="notes" defaultValue={event?.notes} rows={3} /></label>
     </div></section>
+    {event ? (
+      <section className="schedule-availability-panel">
+        <div className="panel-heading">
+          <div>
+            <p className="form-section-title">Availability</p>
+            <h3>{formatAvailabilityCounts(summary)}</h3>
+          </div>
+          <div className="schedule-availability-actions">
+            <button className="button button-quiet" type="button" onClick={markAllGoing} disabled={roster.length === 0}>
+              Mark all going
+            </button>
+          </div>
+        </div>
+        <EventRosterStatus
+          mode="availability"
+          roster={roster}
+          valueFor={(playerId) => availabilityMap.get(playerId)?.status ?? 'unknown'}
+          onChange={setStatus}
+        />
+      </section>
+    ) : (
+      <p className="event-status-empty">Save the event first, then tap players for who’s going.</p>
+    )}
     <div className="slide-form-actions"><button className="button button-quiet" onClick={onDone} type="button">Cancel</button><button className="button button-primary" type="submit">Save event</button></div>
   </form>;
 }
