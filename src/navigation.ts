@@ -24,7 +24,9 @@ export const coachModes: readonly CoachMode[] = [
     label: 'Team',
     icon: '◆',
     title: 'Team',
-    match: (pathname) => ['/team', '/rosters', '/players', '/teams', '/settings'].includes(pathname)
+    match: (pathname) =>
+      ['/team', '/rosters', '/players', '/teams', '/settings', '/tryouts'].includes(pathname) ||
+      pathname.startsWith('/tryouts/')
   },
   {
     id: 'prepare',
@@ -58,11 +60,13 @@ export function resolveCoachMode(pathname: string): CoachMode {
 
 export function pageTitleForPath(pathname: string): string {
   if (pathname.startsWith('/review/match/')) return 'Match Summary';
+  if (pathname.startsWith('/tryouts/')) return 'Tryout Session';
   const deepTitles: Record<string, string> = {
     '/rosters': 'Roster',
     '/players': 'Players',
     '/teams': 'Program',
     '/settings': 'Settings',
+    '/tryouts': 'Tryouts',
     '/schedule': 'Schedule',
     '/practice': 'Practice',
     '/rotations': 'Rotation Studio',

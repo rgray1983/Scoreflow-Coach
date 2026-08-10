@@ -32,7 +32,8 @@ Unique surfaces that must stay elevated:
 | 5 | Practice linked to match pain points | This PR |
 | 6 | Settings / branding / defaults | This PR |
 | 7 | Reports from permanent match events | This PR |
-| Later | Tryouts, Team Portal, advanced analytics / AI / video | Deferred |
+| 8 | Tryouts — sessions, evaluation, roster conversion | This PR |
+| Later | Team Portal, advanced analytics / AI / video, public QR registration | Deferred |
 
 ---
 
@@ -96,8 +97,11 @@ Settings lives at `/settings` (Phase 6), reachable from Team setup and the shell
 | Players | Profiles owned here; jersey/role assignment stays on Roster | `/players` |
 | Program | Organizations, teams, seasons, branding colors | `/teams` |
 | Settings entry | Defaults, branding polish | `/settings` |
+| Tryouts | Sessions, evaluations, accept → roster | `/tryouts` |
 
 **Phase 1:** Mode landing with ContextBar + destination rows into existing pages. No rewrite of Roster/Players/Teams internals.
+
+**Phase 8:** Local-first tryout sessions under Team; public QR registration remains deferred until hosted forms exist.
 
 **Later:** Availability calendar, guest players, captain tools — still under Team, never as top-level nav.
 
@@ -255,5 +259,19 @@ Phase 1 only ensures Live remains reachable as a primary mode and that Today can
 - [x] Touch leaders + player season stat sheet
 - [x] Review hub + Match Summary entry points
 - [x] Docs: Reports feature, ROADMAP, blueprint, PR note
+- [x] Typecheck + build green on feature branch
+- [x] Draft PR (do not merge until approved)
+
+---
+
+## Phase 8 implementation checklist
+
+- [x] `TryoutSession` / `TryoutCandidate` in workspace + hydrate
+- [x] `src/features/tryouts/` template, averages, convert plan
+- [x] `/tryouts` session list + `/tryouts/:sessionId` evaluation board
+- [x] Check-in, 1–5 ratings, decisions, accept → roster
+- [x] Schedule `tryout` event type on session create
+- [x] Team hub + nav highlighting
+- [x] Docs: Tryouts feature, ROADMAP, blueprint, routing, PR note
 - [x] Typecheck + build green on feature branch
 - [x] Draft PR (do not merge until approved)

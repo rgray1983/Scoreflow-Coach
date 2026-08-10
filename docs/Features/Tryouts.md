@@ -4,46 +4,42 @@
 
 Give coaches one connected workflow for scheduling tryouts, collecting registrations, evaluating candidates, making decisions, and converting accepted candidates into permanent players and season roster memberships.
 
-## Workflow
+## Route
 
-Schedule Tryout → Generate Public Link and QR Code → Candidate Registration → Check-in → Live Evaluation → Accept, Waitlist, or Decline → Create Player and Add to Roster
+- `/tryouts` — session list (Team mode)
+- `/tryouts/:sessionId` — evaluation board
+
+## Workflow (Phase 8)
+
+Create session → Add candidates (coach-entered) → Check-in → Rate categories → Accept / Waitlist / Decline → Accept & add to roster
 
 ## Core entities
 
 ### TryoutSession
-Links organization, team, season, and schedule event. Stores registration state, capacity, public code, evaluation template, and session status.
+Links team, season, and an optional schedule event (`type: tryout`). Stores title, date, venue, capacity, status (`draft` | `open` | `evaluating` | `closed`), and notes.
 
 ### TryoutCandidate
-Stores submitted registration data, check-in status, temporary tryout number, decision, and optional converted player ID.
+Registration + evaluation on one record for the single-coach local-first path: tryout number, check-in, decision, recommendation, per-category ratings (1–5), evaluation notes, and `convertedPlayerId` after roster conversion.
 
-### EvaluationTemplate
-Defines customizable rating categories, scale, position-specific templates, and organization ownership.
+### Evaluation template (default)
+Serving, passing, setting, attacking, blocking, defense, court awareness, effort.
 
-### TryoutEvaluation
-Stores evaluator-specific ratings, notes, recommended position, overall score, and recommendation. Multiple evaluators must never overwrite one another.
+## Conversion
 
-## Public registration framework
-
-The QR registration system is a reusable subsystem rather than a one-off tryout form. It should later support camps, clinics, open gyms, attendance, and other public registrations.
-
-Public forms require a hosted backend, unique public tokens, server timestamps, duplicate detection, security rules, spam protection, consent handling, and privacy controls. A ScoreFlow account is not required for registrants.
-
-## Evaluation experience
-
-Candidate rows use the dense management-list pattern. Tapping a candidate opens the shared slide-over on iPad and a full-width editor on phone. Rating categories are customizable and may include serving, passing, setting, attacking, blocking, defense, court awareness, communication, effort, and coachability.
+**Accept & add to roster** creates (or reuses a same-name org profile) a `Player`, adds a season `RosterMembership`, and links `convertedPlayerId`. Duplicate season roster memberships are avoided.
 
 ## Offline behavior
 
-Coaches must be able to evaluate candidates in a gym without reliable service. Ratings and notes save locally first and sync when connectivity returns.
+Sessions and candidates persist in the local workspace (`scoreflow-coach-workspace-v1`) with the rest of Coach data.
 
-## Decision conversion
+## Out of scope for Phase 8
 
-Accepting a candidate offers to create or match a Player profile and add that player to the selected season roster. Tryout history remains linked after conversion, and duplicate player records should be prevented.
+- Public QR / hosted registration forms (needs backend tokens, spam, consent)
+- Multi-evaluator score sheets that never overwrite one another
+- Waitlist automation and portal sharing
 
-## Planned delivery
+## Planned next
 
-- Roster workspace foundation
-- Tryout data model and dashboard
-- Public registration and QR generation
-- Live evaluations and multiple evaluators
-- Decisions and candidate-to-player conversion
+- Public registration framework + QR
+- Multi-evaluator evaluations
+- Stronger duplicate matching beyond first/last name

@@ -11,6 +11,13 @@ const destinations = [
     tone: 'gold'
   },
   {
+    path: '/tryouts',
+    label: 'Tryouts',
+    detail: 'Sessions, evaluations, accept → roster conversion',
+    icon: '◎',
+    tone: 'gold'
+  },
+  {
     path: '/players',
     label: 'Players',
     detail: 'Profiles, photos, positions — assignment stays on Roster',

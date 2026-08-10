@@ -18,11 +18,13 @@
 | Players | `/players` | Team |
 | Program (orgs/teams/seasons) | `/teams` | Team |
 | Settings | `/settings` | Team |
+| Tryouts | `/tryouts` | Team |
 | Schedule | `/schedule` | Prepare |
 | Practice | `/practice` | Prepare |
 | Rotation Studio | `/rotations` | Prepare |
 | Match Summary | `/review/match/:matchId` | Review |
 | Reports | `/reports` | Review |
+| Tryouts | `/tryouts`, `/tryouts/:sessionId` | Team |
 
 Canonical IA: `docs/REDESIGN_BLUEPRINT.md` and `docs/NAVIGATION.md`.
 
