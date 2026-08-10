@@ -362,7 +362,7 @@ export default function SettingsPage() {
               <i>+</i>
             </button>
             <input ref={coachInputRef} className="team-mark-file" type="file" accept="image/*" onChange={onCoachFile} />
-            <div className="settings-form-grid">
+            <div className="settings-form-grid settings-coach-fields">
               <label>
                 <span>Display name</span>
                 <input
@@ -379,7 +379,7 @@ export default function SettingsPage() {
                 <span>Title</span>
                 <input value={coachTitle} onChange={(event) => setCoachTitle(event.target.value)} />
               </label>
-              <label>
+              <label className="settings-initials-field">
                 <span>Initials</span>
                 <input
                   value={coachInitials}
@@ -387,25 +387,25 @@ export default function SettingsPage() {
                   onChange={(event) => setCoachInitials(event.target.value.toUpperCase())}
                 />
               </label>
-              {coachPhoto && (
-                <button
-                  className="button button-quiet"
-                  type="button"
-                  onClick={() => {
-                    setCoachPhoto('');
-                    workspace.updateCoachProfile({ photoUrl: '' });
-                    showSaved();
-                  }}
-                >
-                  Remove photo
+              <div className="settings-coach-inline-actions">
+                <button className="button button-primary" type="submit">
+                  Save coach profile
                 </button>
-              )}
+                {coachPhoto && (
+                  <button
+                    className="button button-quiet"
+                    type="button"
+                    onClick={() => {
+                      setCoachPhoto('');
+                      workspace.updateCoachProfile({ photoUrl: '' });
+                      showSaved();
+                    }}
+                  >
+                    Remove photo
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
-          <div className="settings-actions">
-            <button className="button button-primary" type="submit">
-              Save coach profile
-            </button>
           </div>
         </form>
       </section>
