@@ -36,6 +36,8 @@ Unique surfaces that must stay elevated:
 | 9 | Team Portal — coach preview, privacy, share pack | This PR |
 | 10 | Match Trends — side-out, serving runs, rotations | This PR |
 | 11 | PWA polish, offline awareness, a11y, release readiness | This PR |
+| 12 | Exports & opponent comparisons + shareable report image | Done |
+| 13 | Rotation → Live Match handoff | This PR |
 | Later | Hosted parent login, heat maps / AI / video, public QR, cloud sync | Deferred |
 
 ---
@@ -126,7 +128,8 @@ Settings lives at `/settings` (Phase 6), reachable from Team setup and the shell
 **Phase 1:** Prepare hub cards that route into existing Schedule / Practice / Rotation Studio without changing their internal UX.
 
 **Phase 4:** Rotation Studio depth (systems, roles, formation preview, teach/share).  
-**Phase 5:** Practice suggestions from Review / Match Summary pain points; Schedule → Match Setup handoff remains the spine.
+**Phase 5:** Practice suggestions from Review / Match Summary pain points; Schedule → Match Setup handoff remains the spine.  
+**Phase 13:** Rotation Studio plans seed Match Setup / Live (lineup, libero, R, positions); Snap to formation during live.
 
 ---
 

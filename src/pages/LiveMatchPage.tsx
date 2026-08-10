@@ -17,12 +17,15 @@ import {
   readLocalLiveState,
   rotateHomeCourt,
   setsToWin,
+  snapLiveToFormation,
   stateFromMatchRecord,
+  systemShortLabel,
   writeLocalLiveState,
   type CourtPlayer,
   type LiveEvent,
   type LiveMatchState
 } from '../features/live-match';
+import { plansForContext, readRotationStore, type RotationPlan } from '../features/rotation-studio';
 import type { MatchSide, Player, RosterMembership } from '../types/workspace';
 
 const STAT_ACTIONS: StatAction[] = [
@@ -37,6 +40,7 @@ export default function LiveMatchPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const reopenId = searchParams.get('reopen') ?? '';
+  const planQueryId = searchParams.get('plan') ?? '';
 
   const roster = useMemo(() => workspace.rosterMemberships
     .filter((membership) => membership.teamId === workspace.activeTeamId && membership.seasonId === workspace.activeSeasonId)
@@ -55,8 +59,12 @@ export default function LiveMatchPage() {
     photoUrl: player.photoUrl || undefined
   })), [roster]);
 
-  const scheduledEvents = workspace.scheduleEvents.filter(
-    (event) => event.teamId === workspace.activeTeamId && event.seasonId === workspace.activeSeasonId
+  const rotationPlans = useMemo<RotationPlan[]>(() => {
+    const store = readRotationStore();
+    return plansForContext(store, workspace.activeTeamId, workspace.activeSeasonId);
+  }, [workspace.activeTeamId, workspace.activeSeasonId]);
+
+  const scheduledEvents = workspace.scheduleEvents.filter(    (event) => event.teamId === workspace.activeTeamId && event.seasonId === workspace.activeSeasonId
   );
   const teamMatches = workspace.matches.filter(
     (match) => match.teamId === workspace.activeTeamId && match.seasonId === workspace.activeSeasonId
@@ -190,7 +198,10 @@ export default function LiveMatchPage() {
       winByTwo: config.winByTwo,
       initialServe: config.initialServe,
       startingPlayerIds: config.startingPlayerIds,
-      liberoPlayerId: config.liberoPlayerId
+      liberoPlayerId: config.liberoPlayerId,
+      rotationPlanId: config.rotationPlanId || undefined,
+      rotationPlanName: config.rotationPlanName || undefined,
+      rotationSystem: config.rotationSystem || undefined
     });
     workspace.updateMatch(recordId, { status: 'live', startedAt: new Date().toISOString() });
     clearLocalLiveState();
@@ -200,6 +211,11 @@ export default function LiveMatchPage() {
     setWheelPlayerId('');
     setLiberoMode('off');
     setSetupVisible(false);
+    if (planQueryId) {
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.delete('plan');
+      setSearchParams(nextParams, { replace: true });
+    }
   }
 
   function reopenMatch(matchId: string) {
@@ -596,6 +612,31 @@ export default function LiveMatchPage() {
     if (outId) performSubstitution(outId, inId);
   }
 
+  function snapFormation(kind: 'receive' | 'home' = 'receive') {
+    const plan = rotationPlans.find((item) => item.id === match.rotationPlanId);
+    if (!plan) {
+      showFlash('No rotation plan on this match');
+      return;
+    }
+    const snapped = snapLiveToFormation(match, plan, kind);
+    if (!snapped) {
+      showFlash('Could not snap to formation');
+      return;
+    }
+    commit((current) => {
+      const next = snapLiveToFormation(current, plan, kind) ?? current;
+      if (next === current) return current;
+      return {
+        ...next,
+        events: [
+          makeEvent(next, 'rotation', `Snap to ${kind} · R${next.rotation}`),
+          ...next.events
+        ].slice(0, 250)
+      };
+    });
+    showFlash(kind === 'home' ? 'Snapped to home' : 'Snapped to receive');
+  }
+
   function saveExit() {
     if (match.matchId) workspace.updateMatch(match.matchId, matchRecordPatch(match));
     navigate('/');
@@ -617,6 +658,8 @@ export default function LiveMatchPage() {
           teamName={workspace.activeTeam?.name ?? 'Home team'}
           events={scheduledEvents}
           players={players.map((player) => ({ ...player, photoUrl: player.photoUrl ?? '' }))}
+          rotationPlans={rotationPlans}
+          initialPlanId={planQueryId}
           completedMatches={teamMatches.filter((item) => item.status === 'completed')}
           defaults={
             workspace.activeTeam
@@ -650,7 +693,12 @@ export default function LiveMatchPage() {
             </div>
           </div>
           <div className="live-match-center">
-            <small>SET {match.set}{deciding ? ' · DEC' : ''} · R{match.rotation} · TO {target}</small>
+            <small>
+              SET {match.set}{deciding ? ' · DEC' : ''} · R{match.rotation} · TO {target}
+              {match.rotationPlanName
+                ? ` · ${match.rotationPlanName}${match.rotationSystem ? ` ${systemShortLabel(match.rotationSystem)}` : ''}`
+                : ''}
+            </small>
             <b>{match.homeSets} — {match.awaySets}</b>
             <button className={`serve-pill ${match.serving}`} onClick={toggleServe} type="button" disabled={match.phase !== 'playing'}>
               {match.serving === 'home' ? 'HOME' : 'AWAY'} SERVE
@@ -746,6 +794,14 @@ export default function LiveMatchPage() {
 
         <footer className="live-command-bar is-phase2">
           <button onClick={rotateManual} type="button" disabled={match.phase !== 'playing'}>↻ Rotate</button>
+          <button
+            onClick={() => snapFormation('receive')}
+            type="button"
+            disabled={match.phase !== 'playing' || !match.rotationPlanId}
+            title={match.rotationPlanId ? 'Snap court positions to receive formation' : 'Start from a Rotation Studio plan to enable'}
+          >
+            Snap recv
+          </button>
           <button onClick={beginLiberoFlow} type="button" disabled={match.phase !== 'playing' || !match.liberoPlayerId}>
             {match.liberoOnCourt ? 'Libero out' : 'Libero in'}
           </button>
@@ -893,7 +949,9 @@ function nextSetTargetPreview(state: LiveMatchState): number {
 
 function buildConfigured(players: CourtPlayer[], config: MatchSetupValue, matchId: string): LiveMatchState {
   const courtIds = config.startingPlayerIds.slice(0, 6);
-  const positions = Object.fromEntries(courtIds.map((id, index) => [id, DEFAULT_COURT_POINTS[index]]));
+  const positions = config.seededPositions
+    ? { ...config.seededPositions }
+    : Object.fromEntries(courtIds.map((id, index) => [id, DEFAULT_COURT_POINTS[index]]));
   return {
     matchId,
     scheduleEventId: config.scheduleEventId,
@@ -922,11 +980,15 @@ function buildConfigured(players: CourtPlayer[], config: MatchSetupValue, matchI
     started: true,
     completed: false,
     winner: '',
-    liberoOnCourt: false,
-    liberoReplacedPlayerId: '',
+    liberoOnCourt: Boolean(config.liberoOnCourt),
+    liberoReplacedPlayerId: config.liberoReplacedPlayerId ?? '',
     phase: 'playing',
     pendingSetWinner: '',
-    initialServe: config.initialServe
+    initialServe: config.initialServe,
+    rotationPlanId: config.rotationPlanId,
+    rotationPlanName: config.rotationPlanName,
+    rotationSystem: config.rotationSystem,
+    startingFormationType: config.startingFormationType
   };
 }
 
@@ -968,7 +1030,11 @@ function buildShell(players: CourtPlayer[], opponent: string): LiveMatchState {
     liberoReplacedPlayerId: '',
     phase: 'playing',
     pendingSetWinner: '',
-    initialServe: 'home'
+    initialServe: 'home',
+    rotationPlanId: '',
+    rotationPlanName: '',
+    rotationSystem: '',
+    startingFormationType: ''
   };
 }
 

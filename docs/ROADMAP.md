@@ -18,8 +18,9 @@ See `docs/AUDIT_2026-08-05.md` for the full status matrix.
 11. Match Trends — side-out, serving runs, rotations (Phase 10)
 12. PWA polish, offline awareness, a11y, release readiness (Phase 11)
 13. Exports & opponent comparisons (Phase 12)
-14. Advanced analytics / AI / video (later)
-15. Cloud offline sync engine (later)
+14. Rotation → Live Match handoff (Phase 13)
+15. Advanced analytics / AI / video (later)
+16. Cloud offline sync engine (later)
 
 Canonical screen plan: `docs/REDESIGN_BLUEPRINT.md`.
 
@@ -120,11 +121,18 @@ Canonical screen plan: `docs/REDESIGN_BLUEPRINT.md`.
 - Accessibility skip link / focus polish
 - Device backup export/import in Settings
 
-### Next — Exports & opponent comparisons (Phase 12)
+### Done — Phase 12 Exports & opponent comparisons
 
 - CSV export pack from Season Reports
 - Shareable season report image (Save image / share sheet)
 - Opponent head-to-head rollups on Reports
+
+### Next — Rotation → Live Match handoff (Phase 13)
+
+- Match Setup picks a Rotation Studio plan
+- Seed starters, libero, R, and court positions from plan zones
+- Live chrome shows plan; Snap to receive formation
+- Rotation Studio **Use in Match** deep link
 
 ### Later
 

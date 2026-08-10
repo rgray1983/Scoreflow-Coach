@@ -41,6 +41,14 @@ A recorded block, dig, attack, or serve does not automatically change the score.
 - Schedule event marked completed when the match is saved complete
 - Reopen completed matches from Match Setup or Review (`/live-match?reopen=<id>`)
 
+## Rotation plan handoff (Phase 13)
+
+- Match Setup **Rotation plan** picker seeds starters, libero, R, and positions from Rotation Studio
+- Deep link `/live-match?plan=<id>` from Rotation Studio **Use in Match**
+- `MatchRecord` stores `rotationPlanId` / name / system when used
+- Live chrome shows the plan; **Snap recv** repositions court players to the receive formation for the current R
+- Incomplete plans cannot start until roles / six are assigned
+
 ## Two-touch foundation
 
 Initial actions include Kill, Attack error, Ace, Serve error, Dig, Block touch, Solo block, Assist, Pass 0–3.

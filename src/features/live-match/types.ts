@@ -61,6 +61,11 @@ export type LiveMatchState = {
   phase: MatchPhase;
   pendingSetWinner: MatchSide | '';
   initialServe: MatchSide;
+  /** Optional Rotation Studio plan that seeded this match. */
+  rotationPlanId: string;
+  rotationPlanName: string;
+  rotationSystem: string;
+  startingFormationType: string;
 };
 
 export type CourtPlayer = {

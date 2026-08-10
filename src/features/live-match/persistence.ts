@@ -52,7 +52,10 @@ export function matchRecordPatch(state: LiveMatchState): Partial<MatchRecord> {
     winner: state.winner,
     completedAt: state.completed ? (state.sets[state.sets.length - 1]?.completedAt || new Date().toISOString()) : '',
     events: toPermanentEvents(state.events),
-    runtime: toRuntime(state)
+    runtime: toRuntime(state),
+    rotationPlanId: state.rotationPlanId || undefined,
+    rotationPlanName: state.rotationPlanName || undefined,
+    rotationSystem: state.rotationSystem || undefined
   };
 }
 
@@ -111,7 +114,11 @@ function normalizeLoadedState(parsed: Partial<LiveMatchState>): LiveMatchState {
     liberoReplacedPlayerId: parsed.liberoReplacedPlayerId ?? '',
     phase: parsed.phase === 'set-complete' || parsed.phase === 'match-complete' ? parsed.phase : 'playing',
     pendingSetWinner: parsed.pendingSetWinner === 'home' || parsed.pendingSetWinner === 'away' ? parsed.pendingSetWinner : '',
-    initialServe: parsed.initialServe === 'away' ? 'away' : 'home'
+    initialServe: parsed.initialServe === 'away' ? 'away' : 'home',
+    rotationPlanId: parsed.rotationPlanId ?? '',
+    rotationPlanName: parsed.rotationPlanName ?? '',
+    rotationSystem: parsed.rotationSystem ?? '',
+    startingFormationType: parsed.startingFormationType ?? ''
   };
 }
 
@@ -176,6 +183,10 @@ export function stateFromMatchRecord(record: MatchRecord): LiveMatchState | null
     liberoReplacedPlayerId: runtime?.liberoReplacedPlayerId ?? '',
     phase: runtime?.phase ?? (record.status === 'completed' ? 'match-complete' : 'playing'),
     pendingSetWinner: runtime?.pendingSetWinner ?? '',
-    initialServe: record.initialServe
+    initialServe: record.initialServe,
+    rotationPlanId: record.rotationPlanId ?? '',
+    rotationPlanName: record.rotationPlanName ?? '',
+    rotationSystem: record.rotationSystem ?? '',
+    startingFormationType: ''
   };
 }
