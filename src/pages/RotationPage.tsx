@@ -15,14 +15,18 @@ import {
   createRotationPlan,
   depthScale,
   discardLegacyGhostPlans,
+  easeInOutCubic,
   ensureFormationSequence,
   formationByType,
+  isFrontRowZone,
   logicalToScreen,
   overlapWarnings,
+  planTeachBrief,
   plansForContext,
   pointerToLogical,
   readRotationStore,
   rebuildPlanFormations,
+  resolveVisiblePositions,
   roleLabel,
   rolesForSystem,
   suggestRoleAssignments,
@@ -81,11 +85,15 @@ export default function RotationPage() {
   const [dragTarget, setDragTarget] = useState<DragTarget>(null);
   const [preview, setPreview] = useState<PreviewState>(null);
   const [setupOpen, setSetupOpen] = useState(false);
+  const [teachMode, setTeachMode] = useState(false);
   const [flash, setFlash] = useState('');
   const [draftSystem, setDraftSystem] = useState<RotationSystem>('5-1');
   const [draftName, setDraftName] = useState('Varsity Rotation Plan');
   const [draftAssignments, setDraftAssignments] = useState<RotationPlan['roleAssignments']>({});
   const planRef = useRef<RotationPlan | null>(null);
+  const previewCancelRef = useRef(false);
+  const storeRef = useRef(store);
+  storeRef.current = store;
 
   useEffect(() => {
     planRef.current = plan;
@@ -98,8 +106,16 @@ export default function RotationPage() {
     }
     const active = contextPlans.find((item) => item.id === store.activePlanId) ?? contextPlans[0] ?? null;
     if (active) {
-      setPlan(ensureFormationSequence(active));
+      const next = ensureFormationSequence(active);
+      setPlan(next);
       setSetupOpen(false);
+      // Persist libero back-row repairs from older templates without forcing a rebuild.
+      if (JSON.stringify(next.rotations) !== JSON.stringify(active.rotations)) {
+        const stamped = { ...next, updatedAt: new Date().toISOString() };
+        const nextStore = upsertPlan(storeRef.current, stamped);
+        setStore(nextStore);
+        writeRotationStore(nextStore);
+      }
     } else {
       setPlan(null);
       setSetupOpen(true);
@@ -214,6 +230,15 @@ export default function RotationPage() {
     setSetupOpen(true);
   }
 
+  function courtEditPlayerId(playerId: string): string {
+    const replacement = formation?.liberoReplacement;
+    // Visible libero token maps to the replaced back-row player's stored coordinates.
+    if (replacement?.active && playerId === replacement.liberoPlayerId) {
+      return replacement.replacedPlayerId;
+    }
+    return playerId;
+  }
+
   function onCourtPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
     if (!dragTarget || !courtRef.current || preview) return;
     const point = pointerToLogical(event.clientX, event.clientY, courtRef.current.getBoundingClientRect());
@@ -240,8 +265,60 @@ export default function RotationPage() {
     showFlash('Server marked.');
   }
 
+  function toggleLiberoReplace(playerId: string) {
+    if (!plan?.roleAssignments.libero) {
+      showFlash('Assign a libero in Roles first.');
+      return;
+    }
+    const liberoId = plan.roleAssignments.libero;
+    const storedId = courtEditPlayerId(playerId);
+    let message = 'Libero replacement updated.';
+    patchFormation((current) => {
+      const active = current.liberoReplacement?.active;
+      const replaced = current.liberoReplacement?.replacedPlayerId;
+      if (active && (playerId === liberoId || storedId === replaced || playerId === replaced)) {
+        message = 'Libero off court.';
+        return {
+          ...current,
+          liberoReplacement: current.liberoReplacement
+            ? { ...current.liberoReplacement, active: false }
+            : null
+        };
+      }
+      if (playerId === liberoId) {
+        message = 'Tap the back-row player the libero replaces.';
+        return current;
+      }
+      const target = current.playerPositions.find((item) => item.playerId === storedId);
+      if (target && isFrontRowZone(target.zone)) {
+        message = 'Libero can only replace a back-row player.';
+        return current;
+      }
+      return {
+        ...current,
+        liberoReplacement: {
+          liberoPlayerId: liberoId,
+          replacedPlayerId: storedId,
+          active: true
+        }
+      };
+    });
+    setSelectedId('');
+    showFlash(message);
+  }
+
+  function setSubstitutionAccepted(index: number, accepted: boolean) {
+    patchFormation((current) => ({
+      ...current,
+      substitutions: current.substitutions.map((item, itemIndex) =>
+        itemIndex === index ? { ...item, accepted } : item
+      )
+    }));
+  }
+
   function resetPlayer(playerId: string) {
     if (!plan) return;
+    const editId = courtEditPlayerId(playerId);
     const template = createRotationPlan({
       organizationId: plan.organizationId,
       teamId: plan.teamId,
@@ -251,24 +328,39 @@ export default function RotationPage() {
       roleAssignments: plan.roleAssignments
     });
     const templateFormation = formationByType(template, rotationNumber, formationType);
-    const point = templateFormation?.playerPositions.find((item) => item.playerId === playerId)?.point;
+    const point = templateFormation?.playerPositions.find((item) => item.playerId === editId)?.point;
     if (!point) return;
-    patchFormation((current) => updatePlayerPoint(current, playerId, point));
+    patchFormation((current) => updatePlayerPoint(current, editId, point));
     setSelectedId('');
   }
 
-  function previewTransition() {
+  function stopPreview() {
+    previewCancelRef.current = true;
+    setPreview(null);
+    showFlash('Preview stopped.');
+  }
+
+  function previewTransition(toType?: FormationType) {
     if (!plan || preview) return;
+    previewCancelRef.current = false;
     const index = FORMATION_SEQUENCE.findIndex((item) => item.type === formationType);
-    const next = FORMATION_SEQUENCE[(index + 1) % FORMATION_SEQUENCE.length];
+    const next = toType
+      ? FORMATION_SEQUENCE.find((item) => item.type === toType) ?? FORMATION_SEQUENCE[(index + 1) % FORMATION_SEQUENCE.length]
+      : FORMATION_SEQUENCE[(index + 1) % FORMATION_SEQUENCE.length];
+    if (next.type === formationType) {
+      showFlash('Choose a different formation to preview.');
+      return;
+    }
     const from = formationType;
     setPreview({ from, to: next.type, progress: 0 });
     const started = performance.now();
-    const duration = 1100;
+    const duration = 1200;
     const tick = (now: number) => {
-      const progress = Math.min(1, (now - started) / duration);
+      if (previewCancelRef.current) return;
+      const raw = Math.min(1, (now - started) / duration);
+      const progress = easeInOutCubic(raw);
       setPreview({ from, to: next.type, progress });
-      if (progress < 1) {
+      if (raw < 1) {
         requestAnimationFrame(tick);
         return;
       }
@@ -281,17 +373,21 @@ export default function RotationPage() {
 
   function playSequence() {
     if (!plan || preview) return;
+    previewCancelRef.current = false;
     let index = FORMATION_SEQUENCE.findIndex((item) => item.type === formationType);
     const run = () => {
+      if (previewCancelRef.current) return;
       const from = FORMATION_SEQUENCE[index];
       const to = FORMATION_SEQUENCE[(index + 1) % FORMATION_SEQUENCE.length];
       setPreview({ from: from.type, to: to.type, progress: 0 });
       const started = performance.now();
-      const duration = 900;
+      const duration = 1000;
       const tick = (now: number) => {
-        const progress = Math.min(1, (now - started) / duration);
+        if (previewCancelRef.current) return;
+        const raw = Math.min(1, (now - started) / duration);
+        const progress = easeInOutCubic(raw);
         setPreview({ from: from.type, to: to.type, progress });
-        if (progress < 1) {
+        if (raw < 1) {
           requestAnimationFrame(tick);
           return;
         }
@@ -302,17 +398,48 @@ export default function RotationPage() {
           showFlash('Sequence complete.');
           return;
         }
-        window.setTimeout(run, 180);
+        window.setTimeout(run, 160);
       };
       requestAnimationFrame(tick);
     };
     run();
   }
 
+  const playerMap = useMemo(() => new Map(roster.map((player) => [player.id, player])), [roster]);
+
+  async function copyTeachBrief() {
+    if (!plan) return;
+    const text = planTeachBrief({
+      planName: plan.name,
+      teamName: workspace.activeTeam?.name ?? 'Team',
+      systemLabel: SYSTEM_OPTIONS.find((item) => item.id === plan.system)?.label ?? plan.system,
+      rotationNumber,
+      formationName: FORMATION_SEQUENCE.find((item) => item.type === formationType)?.name ?? formationType,
+      roles: rolesForSystem(plan.system).map((role) => {
+        const player = playerMap.get(plan.roleAssignments[role] ?? '');
+        return {
+          role: roleLabel(role),
+          player: player ? displayName(player) : 'Unassigned',
+          number: player?.number ?? ''
+        };
+      })
+    });
+    try {
+      await navigator.clipboard.writeText(text);
+      showFlash('Teach brief copied.');
+    } catch {
+      showFlash('Could not copy — use Export / print instead.');
+    }
+  }
+
   const visiblePositions = useMemo(() => {
     if (preview && fromFormation && toFormation) {
-      return toFormation.playerPositions.map((dest) => {
-        const start = fromFormation.playerPositions.find((item) => item.playerId === dest.playerId) ?? dest;
+      const fromVisible = resolveVisiblePositions(fromFormation);
+      const toVisible = resolveVisiblePositions(toFormation);
+      return toVisible.map((dest) => {
+        const start = fromVisible.find((item) => item.playerId === dest.playerId)
+          ?? fromVisible.find((item) => item.role === dest.role)
+          ?? dest;
         return {
           ...dest,
           point: {
@@ -324,7 +451,12 @@ export default function RotationPage() {
         };
       });
     }
-    return (formation?.playerPositions ?? []).map((item) => ({ ...item, ghost: item.point, showGhost: false }));
+    if (!formation) return [];
+    return resolveVisiblePositions(formation).map((item) => ({
+      ...item,
+      ghost: item.point,
+      showGhost: false
+    }));
   }, [formation, fromFormation, preview, toFormation]);
 
   const ballPoint = useMemo(() => {
@@ -337,21 +469,29 @@ export default function RotationPage() {
     return formation?.ballPosition ?? { x: 0.5, y: 0.5 };
   }, [formation, fromFormation, preview, toFormation]);
 
-  const playerMap = useMemo(() => new Map(roster.map((player) => [player.id, player])), [roster]);
+  const formationMeta = FORMATION_SEQUENCE.find((item) => item.type === formationType);
+  const systemLabel = plan ? SYSTEM_OPTIONS.find((item) => item.id === plan.system)?.label : 'Setup';
 
   return (
-    <div className="rotation-studio" style={style}>
+    <div className={`rotation-studio${teachMode ? ' is-teach-mode' : ''}`} style={style}>
       <header className="rotation-toolbar">
-        <button className="rotation-exit" type="button" aria-label="Exit Rotation Studio" onClick={() => navigate('/')}>⌂</button>
+        <button className="rotation-exit" type="button" aria-label="Exit Rotation Studio" onClick={() => navigate('/prepare')}>⌂</button>
         <div className="rotation-title">
-          <span>Rotation Studio · Formation Sequences</span>
+          <span>{teachMode ? 'Teach mode · Formation Sequences' : 'Rotation Studio · Formation Sequences'}</span>
           <h2>{plan?.name ?? 'Create a rotation plan'}</h2>
-          <p>{workspace.activeTeam?.name ?? 'No team'} · {workspace.activeSeason?.name ?? 'No season'} · {plan ? SYSTEM_OPTIONS.find((item) => item.id === plan.system)?.label : 'Setup'}</p>
+          <p>{workspace.activeTeam?.name ?? 'No team'} · {workspace.activeSeason?.name ?? 'No season'} · {systemLabel}</p>
         </div>
         <div className="rotation-toolbar-actions">
-          <button type="button" onClick={() => openSetup(Boolean(plan))}>{plan ? 'Edit Plan' : 'New Plan'}</button>
-          <button type="button" onClick={previewTransition} disabled={!plan || Boolean(preview)}>Preview</button>
+          {!teachMode && <button type="button" onClick={() => openSetup(Boolean(plan))}>{plan ? 'Edit Plan' : 'New Plan'}</button>}
+          {preview ? (
+            <button type="button" onClick={stopPreview}>Stop</button>
+          ) : (
+            <button type="button" onClick={() => previewTransition()} disabled={!plan}>Preview</button>
+          )}
           <button type="button" onClick={playSequence} disabled={!plan || Boolean(preview)}>Play Sequence</button>
+          <button type="button" onClick={() => setTeachMode((value) => !value)} disabled={!plan}>
+            {teachMode ? 'Exit Teach' : 'Teach'}
+          </button>
         </div>
       </header>
 
@@ -359,14 +499,16 @@ export default function RotationPage() {
         <section className="panel rotation-court-card">
           <div className="rotation-court-heading">
             <div>
-              <p className="eyebrow">Perspective court</p>
-              <h3>R{rotationNumber} · {FORMATION_SEQUENCE.find((item) => item.type === formationType)?.name}</h3>
+              <p className="eyebrow">{teachMode ? 'Whiteboard' : 'Perspective court'}</p>
+              <h3>R{rotationNumber} · {formationMeta?.name}</h3>
             </div>
-            <span className="rotation-status"><i /> {preview ? 'Previewing movement' : 'Editing formations'}</span>
+            <span className={`rotation-status${preview ? ' is-live' : ''}`}>
+              <i /> {preview ? 'Previewing movement' : teachMode ? 'Teaching formations' : 'Editing formations'}
+            </span>
           </div>
 
           <div
-            className={`rotation-court perspective-court${preview ? ' is-running' : ''}`}
+            className={`rotation-court perspective-court${preview ? ' is-running' : ''}${teachMode ? ' is-teach' : ''}`}
             ref={courtRef}
             onPointerMove={onCourtPointerMove}
             onPointerUp={endDrag}
@@ -375,13 +517,15 @@ export default function RotationPage() {
           >
             <div className="court-floor" aria-hidden="true" />
             <div className="court-grid" aria-hidden="true" />
+            <div className="court-depth-fade" aria-hidden="true" />
             <div className="rotation-net"><span>NET</span></div>
             <div className="rotation-attack-line" aria-hidden="true" />
             <div className="rotation-home-label">{workspace.activeTeam?.abbreviation ?? 'HOME'}</div>
             <div className="rotation-opponent-label">OPP</div>
 
-            {preview && fromFormation && toFormation && fromFormation.playerPositions.map((start) => {
-              const dest = toFormation.playerPositions.find((item) => item.playerId === start.playerId);
+            {preview && fromFormation && toFormation && resolveVisiblePositions(fromFormation).map((start) => {
+              const dest = resolveVisiblePositions(toFormation).find((item) => item.playerId === start.playerId)
+                ?? resolveVisiblePositions(toFormation).find((item) => item.role === start.role);
               if (!dest) return null;
               const a = logicalToScreen(start.point);
               const b = logicalToScreen(dest.point);
@@ -394,7 +538,7 @@ export default function RotationPage() {
               const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
               return (
                 <span
-                  key={`path-${start.playerId}`}
+                  key={`path-${start.playerId}-${start.role}`}
                   className="studio-path is-preview"
                   style={{ left: `${a.x}%`, top: `${a.y}%`, width: `${length * ratio}%`, transform: `rotate(${angle}deg)` }}
                 >
@@ -408,10 +552,13 @@ export default function RotationPage() {
               const player = playerMap.get(position.playerId);
               if (!player) return null;
               const screen = logicalToScreen(position.point);
-              const scale = depthScale(position.point.y);
+              const scale = depthScale(position.point.y) * (teachMode ? 1.08 : 1);
               const selected = selectedId === player.id;
+              const isLiberoToken =
+                position.role === 'libero' ||
+                Boolean(formation?.liberoReplacement?.active && formation.liberoReplacement.liberoPlayerId === player.id);
               return (
-                <div key={player.id}>
+                <div key={`${player.id}-${position.role}-${position.zone}`}>
                   {position.showGhost && (
                     <button
                       type="button"
@@ -425,31 +572,36 @@ export default function RotationPage() {
                   )}
                   <button
                     type="button"
-                    className={`rotation-player solid${selected ? ' is-selected' : ''}${formation?.serverPlayerId === player.id ? ' is-server' : ''}`}
+                    className={`rotation-player solid${selected ? ' is-selected' : ''}${formation?.serverPlayerId === player.id ? ' is-server' : ''}${isLiberoToken ? ' is-libero-token' : ''}`}
                     style={{ left: `${screen.x}%`, top: `${screen.y}%`, transform: `translate(-50%, -50%) scale(${scale})`, zIndex: Math.round(20 + position.point.y * 20) }}
-                    onClick={() => setSelectedId((current) => (current === player.id ? '' : player.id))}
+                    onClick={() => {
+                      if (teachMode) return;
+                      setSelectedId((current) => (current === player.id ? '' : player.id));
+                    }}
                     onPointerDown={(event) => {
-                      if (preview) return;
+                      if (preview || teachMode) return;
                       event.currentTarget.setPointerCapture(event.pointerId);
                       setSelectedId(player.id);
-                      setDragTarget({ kind: 'player', playerId: player.id });
+                      setDragTarget({ kind: 'player', playerId: courtEditPlayerId(player.id) });
                     }}
                   >
                     {player.photoUrl ? <img src={player.photoUrl} alt="" /> : null}
                     <PlayerCopy player={player} zone={position.zone} role={position.role} />
-                    {(player.captain || player.libero) && (
+                    {(player.captain || player.libero || isLiberoToken) && (
                       <span className="rotation-player-badges">
                         {player.captain && <i className="captain">C</i>}
-                        {player.libero && <i className="libero">L</i>}
+                        {(player.libero || isLiberoToken) && <i className="libero">L</i>}
                       </span>
                     )}
                     <em>#{player.number || '—'}</em>
                     {formation?.serverPlayerId === player.id && <span className="server-badge">SERVER</span>}
                   </button>
-                  {selected && !preview && (
+                  {selected && !preview && !teachMode && (
                     <div className="rotation-radial" style={{ left: `${screen.x}%`, top: `${screen.y}%` }}>
                       <button type="button" onClick={() => markServer(player.id)}>Mark Server</button>
-                      <button type="button" onClick={() => showFlash('Libero replace comes in Phase B.')}>Libero Replace</button>
+                      <button type="button" onClick={() => toggleLiberoReplace(player.id)}>
+                        {formation?.liberoReplacement?.active ? 'Libero Out' : 'Libero In'}
+                      </button>
                       <button type="button" onClick={() => resetPlayer(player.id)}>Reset Position</button>
                       <button type="button" onClick={() => setSelectedId('')}>Close</button>
                     </div>
@@ -462,9 +614,9 @@ export default function RotationPage() {
               type="button"
               className="rotation-ball"
               aria-label="Move ball"
-              style={{ left: `${logicalToScreen(ballPoint).x}%`, top: `${logicalToScreen(ballPoint).y}%`, transform: `translate(-50%, -50%) scale(${depthScale(ballPoint.y)})` }}
+              style={{ left: `${logicalToScreen(ballPoint).x}%`, top: `${logicalToScreen(ballPoint).y}%`, transform: `translate(-50%, -50%) scale(${depthScale(ballPoint.y) * (teachMode ? 1.1 : 1)})` }}
               onPointerDown={(event) => {
-                if (preview) return;
+                if (preview || teachMode) return;
                 event.currentTarget.setPointerCapture(event.pointerId);
                 setDragTarget({ kind: 'ball' });
               }}
@@ -472,7 +624,7 @@ export default function RotationPage() {
           </div>
         </section>
 
-        <aside className="panel rotation-controls">
+        <aside className={`panel rotation-controls${teachMode ? ' is-teach-panel' : ''}`}>
           <div className="rotation-control-heading">
             <div>
               <p className="eyebrow">Sequence</p>
@@ -517,45 +669,104 @@ export default function RotationPage() {
             <button type="button" aria-label="Next rotation" onClick={() => changeRotation(rotationNumber + 1)}>›</button>
           </div>
 
-          <div className="rotation-lineup-list">
-            <header>
-              <span>Role assignments</span>
-              <small>{plan ? SYSTEM_OPTIONS.find((item) => item.id === plan.system)?.label : 'No plan'}</small>
-            </header>
-            {(plan ? rolesForSystem(plan.system) : []).map((role) => {
-              const playerId = plan?.roleAssignments[role] ?? '';
-              const player = playerMap.get(playerId);
-              return (
-                <article key={role}>
-                  <span>{roleLabel(role).slice(0, 2).toUpperCase()}</span>
-                  <div>
-                    <strong>{player ? displayName(player) : 'Unassigned'}</strong>
-                    <small>{roleLabel(role)}{player?.number ? ` · #${player.number}` : ''}</small>
-                  </div>
-                  <em>{player?.position || '—'}</em>
-                </article>
-              );
-            })}
-          </div>
+          {!teachMode && (
+            <div className="rotation-lineup-list">
+              <header>
+                <span>Role assignments</span>
+                <small>{systemLabel}</small>
+              </header>
+              {(plan ? rolesForSystem(plan.system) : []).map((role) => {
+                const playerId = plan?.roleAssignments[role] ?? '';
+                const player = playerMap.get(playerId);
+                return (
+                  <article key={role}>
+                    <span>{roleLabel(role).slice(0, 2).toUpperCase()}</span>
+                    <div>
+                      <strong>{player ? displayName(player) : 'Unassigned'}</strong>
+                      <small>{roleLabel(role)}{player?.number ? ` · #${player.number}` : ''}</small>
+                    </div>
+                    <em>{player?.position || '—'}</em>
+                  </article>
+                );
+              })}
+            </div>
+          )}
 
-          <div className="rotation-note">
-            <span>Formation notes</span>
-            <textarea
-              value={formation?.notes ?? ''}
-              placeholder="Coach notes for this formation"
-              onChange={(event) => patchFormation((current) => ({ ...current, notes: event.target.value }))}
-              disabled={!formation || Boolean(preview)}
-            />
-          </div>
+          {!teachMode && formation && formation.substitutions.length > 0 && (
+            <div className="rotation-sub-suggestions">
+              <header>
+                <span>Suggested subs</span>
+                <small>Optional · not libero</small>
+              </header>
+              {formation.substitutions.map((sub, index) => {
+                const incoming = playerMap.get(sub.inPlayerId);
+                const outgoing = playerMap.get(sub.outPlayerId);
+                return (
+                  <article key={`${sub.inPlayerId}-${sub.outPlayerId}-${index}`} className={sub.accepted ? 'is-accepted' : undefined}>
+                    <div>
+                      <strong>{incoming ? displayName(incoming) : 'In'} for {outgoing ? displayName(outgoing) : 'Out'}</strong>
+                      <small>{sub.note}</small>
+                    </div>
+                    <div className="rotation-sub-actions">
+                      <button type="button" onClick={() => setSubstitutionAccepted(index, true)}>Accept</button>
+                      <button type="button" onClick={() => setSubstitutionAccepted(index, false)}>Dismiss</button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
 
-          {warnings.length > 0 && <p className="rotation-warning">{warnings[0]}</p>}
+          {!teachMode && (
+            <div className="rotation-note">
+              <span>Formation notes</span>
+              <textarea
+                value={formation?.notes ?? ''}
+                placeholder="Coach notes for this formation"
+                onChange={(event) => patchFormation((current) => ({ ...current, notes: event.target.value }))}
+                disabled={!formation || Boolean(preview)}
+              />
+            </div>
+          )}
+
+          {teachMode && (
+            <div className="rotation-teach-card">
+              <p className="eyebrow">Share / teach</p>
+              <h3>Walk the sequence</h3>
+              <p>Play the full formation path, then copy a teach brief for assistants or whiteboard talk.</p>
+              <div className="rotation-share-actions">
+                <button type="button" onClick={playSequence} disabled={Boolean(preview)}>Play Sequence</button>
+                <button type="button" onClick={copyTeachBrief}>Copy Brief</button>
+              </div>
+            </div>
+          )}
+
+          {warnings.length > 0 && !teachMode && <p className="rotation-warning">{warnings[0]}</p>}
+          {formation?.liberoReplacement?.active && (
+            <p className="rotation-libero-chip">Libero on court · back row only</p>
+          )}
 
           <div className="rotation-share-actions">
             <button type="button" onClick={() => window.print()} disabled={!plan}>Export</button>
-            <button type="button" onClick={() => openSetup(true)} disabled={!plan}>Roles</button>
+            {!teachMode ? (
+              <button type="button" onClick={() => openSetup(true)} disabled={!plan}>Roles</button>
+            ) : (
+              <button type="button" onClick={copyTeachBrief} disabled={!plan}>Share</button>
+            )}
           </div>
         </aside>
       </div>
+
+      <nav className="rotation-mobile-actions" aria-label="Studio actions">
+        {!teachMode && <button type="button" onClick={() => openSetup(Boolean(plan))}>{plan ? 'Plan' : 'New'}</button>}
+        {preview ? (
+          <button type="button" onClick={stopPreview}>Stop</button>
+        ) : (
+          <button type="button" onClick={() => previewTransition()} disabled={!plan}>Preview</button>
+        )}
+        <button type="button" onClick={playSequence} disabled={!plan || Boolean(preview)}>Play</button>
+        <button type="button" onClick={() => setTeachMode((value) => !value)} disabled={!plan}>{teachMode ? 'Edit' : 'Teach'}</button>
+      </nav>
 
       {setupOpen && (
         <div className="rotation-setup-overlay" role="dialog" aria-modal="true" aria-label="Rotation plan setup">

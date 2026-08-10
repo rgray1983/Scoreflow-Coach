@@ -1,5 +1,6 @@
 import type { Formation, LogicalPoint, RotationPlan } from './types';
 import { FORMATION_SEQUENCE, SYSTEM_OPTIONS } from './types';
+import { sanitizeLiberoReplacement } from './validation';
 
 const STORAGE_KEY = 'scoreflow-rotation-plans-v1';
 const LEGACY_KEY = 'scoreflow-rotation-studio-v2';
@@ -114,7 +115,7 @@ export function ensureFormationSequence(plan: RotationPlan): RotationPlan {
         ...rotation,
         formations: FORMATION_SEQUENCE.map((item) => {
           const existing = byType.get(item.type);
-          if (existing) return existing;
+          if (existing) return sanitizeLiberoReplacement(existing);
           return {
             id: `${plan.id}-${rotation.number}-${item.type}`,
             type: item.type,

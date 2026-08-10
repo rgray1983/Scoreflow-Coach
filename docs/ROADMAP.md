@@ -50,6 +50,12 @@ Canonical screen plan: `docs/REDESIGN_BLUEPRINT.md`.
 - Libero replacement workflow separate from subs
 - Schedule event completion + reopen completed match
 
+### Done — Phase 3 Match Summary
+
+- `/review/match/:matchId` with final score, sets, stats, timeline, coach notes
+- Practice focus chips from permanent events
+- Live Match Save & open Summary; Review hub wiring
+
 ### Done — Phase 1 IA + Today Hub
 
 - Primary nav collapsed to Today / Team / Prepare / Live / Review
@@ -59,20 +65,17 @@ Canonical screen plan: `docs/REDESIGN_BLUEPRINT.md`.
 
 ### Next — Rotation Studio polish (Phase 4)
 
-- Real set and match completion rules
-- Set Complete overlay and next-set transition
-- Deciding set behavior
-- Set-by-set and match result persistence
-- Full snapshot Undo
-- Serve-aware rotation
-- Libero replacement workflow
-- Schedule event completion
-- Reopen completed matches
-- Match summary
-- Permanent event records for Reports
+- Systems 4–2 / 5–1 / 6–2 / custom with real roster role assignments
+- Formation tabs + eased Preview / Play Sequence / Stop
+- Real Libero In/Out (display overlay; separate from suggested subs)
+- Accept/Dismiss suggested substitutions
+- Teach mode + copyable teach brief; Export / print
+- Perspective court polish (depth fade, libero token, mobile actions)
+- Exit to Prepare hub
 
 ### Later
 
+- Practice linked to match pain points (Phase 5)
 - Reports and season analytics
 - Tryouts (QR signup → evaluation → convert to player)
 - Settings / branding / defaults

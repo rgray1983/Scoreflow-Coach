@@ -28,7 +28,7 @@ Unique surfaces that must stay elevated:
 | 1 | IA + Today Hub + 5-mode nav shell; keep Live Match + Rotation Studio routes | This PR |
 | 2 | Live Match lifecycle truth (sets, undo, serve-aware rotate, libero, persistence) | This PR |
 | 3 | Match Summary as first Review surface | This PR |
-| 4 | Rotation Studio polish (systems, roles, formations, share/teach) | Later |
+| 4 | Rotation Studio polish (systems, roles, formations, share/teach) | This PR |
 | 5 | Practice linked to match pain points | Later |
 | 6 | Settings / branding / defaults | Later |
 | Later | Tryouts, Team Portal, advanced analytics / AI / video | Deferred |
@@ -114,7 +114,7 @@ Settings lives at `/settings` (placeholder until Phase 6), reachable from Team s
 
 **Phase 1:** Prepare hub cards that route into existing Schedule / Practice / Rotation Studio without changing their internal UX.
 
-**Phase 4–5:** Rotation Studio depth; Practice suggestions from Review pain points; Schedule → Match Setup handoff remains the spine.
+**Phase 4:** Rotation Studio depth (systems, roles, formation preview, teach/share); Practice suggestions from Review pain points remain Phase 5; Schedule → Match Setup handoff remains the spine.
 
 ---
 
@@ -196,3 +196,19 @@ Phase 1 only ensures Live remains reachable as a primary mode and that Today can
 - Match Summary content depth
 - Tryouts / Portal / AI / video
 - Replacing Teams/Players pages — only re-homing them under Team mode
+
+---
+
+## Phase 4 implementation checklist
+
+- [x] Systems + roster role assignment polish (4–2 / 5–1 / 6–2 / custom)
+- [x] Formation tabs with short labels; Prev/Next; R1–R6 stepper
+- [x] Eased Preview Transition + Play Sequence + Stop
+- [x] Real Libero In/Out (display overlay; separate from suggested subs)
+- [x] Accept / Dismiss suggested substitutions
+- [x] Teach mode + copyable teach brief; Export / print
+- [x] Perspective court polish (depth fade, libero token, mobile actions)
+- [x] Exit returns to Prepare hub
+- [x] Docs: Rotations feature, ROADMAP, blueprint, PR note
+- [x] Typecheck + build green on feature branch
+- [x] Draft PR (do not merge until approved)

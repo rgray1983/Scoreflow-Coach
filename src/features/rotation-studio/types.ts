@@ -106,11 +106,11 @@ export type StudioPlayer = {
 
 export const FORMATION_SEQUENCE: { type: FormationType; name: string; short: string }[] = [
   { type: 'home', name: 'Home / Base', short: 'HOME' },
-  { type: 'receive', name: 'Serve Receive', short: 'RECEIVE' },
-  { type: 'attack-receive', name: 'Attack after Receive', short: 'ATTACK' },
+  { type: 'receive', name: 'Serve Receive', short: 'RECV' },
+  { type: 'attack-receive', name: 'Attack after Receive', short: 'ATK-R' },
   { type: 'serve', name: 'Serve / Stack', short: 'SERVE' },
-  { type: 'defense', name: 'Defense / Base', short: 'DEFENSE' },
-  { type: 'attack-defense', name: 'Attack after Defense', short: 'ATTACK' },
+  { type: 'defense', name: 'Defense / Base', short: 'DEF' },
+  { type: 'attack-defense', name: 'Attack after Defense', short: 'ATK-D' },
   { type: 'defense-left', name: 'Defense Left', short: 'LEFT' },
   { type: 'defense-right', name: 'Defense Right', short: 'RIGHT' }
 ];

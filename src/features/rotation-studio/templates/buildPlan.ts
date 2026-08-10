@@ -11,6 +11,7 @@ import { FORMATION_SEQUENCE, rolesForSystem, systemUsesLibero } from '../types';
 import { fourTwoZones } from './fourTwo';
 import { fiveOneZones } from './fiveOne';
 import { sixTwoZones } from './sixTwo';
+import { pickLiberoReplacementTarget } from '../validation';
 import {
   ballForFormation,
   formationPoint,
@@ -62,8 +63,8 @@ function buildFormation(
 
   const serverRole = roles.find((role) => zoneForRole(zones, role, rotationNumber) === 1) ?? roles[0];
   const liberoId = assignments.libero ?? '';
-  const backMiddle = playerPositions.find((item) => item.zone === 5 || item.zone === 6 || item.zone === 1);
-  const replaced = playerPositions.find((item) => item.role === 'middle1' || item.role === 'middle2');
+  // Libero may only replace a back-row player (prefer back-row middle).
+  const replaced = pickLiberoReplacementTarget(playerPositions);
 
   return {
     id: makeId(`formation-${type}`),
@@ -73,7 +74,7 @@ function buildFormation(
     ballPosition: ballForFormation(type),
     serverPlayerId: type === 'serve' ? (assignments[serverRole] ?? '') : '',
     liberoReplacement:
-      systemUsesLibero(system) && liberoId && replaced
+      systemUsesLibero(system) && liberoId && replaced?.playerId
         ? {
             liberoPlayerId: liberoId,
             replacedPlayerId: replaced.playerId,
@@ -92,15 +93,31 @@ function buildSuggestedSubs(
   assignments: RoleAssignments
 ): Formation['substitutions'] {
   // 6-2 / 4-2 often look at setter specialist swaps around mid rotations.
-  if ((system === '6-2' || system === '6-2-no-libero') && rotationNumber === 4) {
-    const setterFront = assignments.setter2;
-    const specialist = assignments.opposite || assignments.outside1;
+  if ((system === '6-2' || system === '6-2-no-libero') && (rotationNumber === 4 || rotationNumber === 1)) {
+    const setterFront = rotationNumber === 4 ? assignments.setter2 : assignments.setter1;
+    const specialist = assignments.opposite || assignments.outside1 || assignments.outside2;
     if (setterFront && specialist && setterFront !== specialist) {
       return [
         {
           inPlayerId: specialist,
           outPlayerId: setterFront,
-          note: 'Suggested specialist for front-row setter slot',
+          note: rotationNumber === 4
+            ? 'Suggested specialist for front-row setter slot'
+            : 'Optional specialist look when Setter 1 starts front',
+          accepted: false
+        }
+      ];
+    }
+  }
+  if (system === '4-2' && (rotationNumber === 3 || rotationNumber === 6)) {
+    const setter = rotationNumber === 3 ? assignments.setter1 : assignments.setter2;
+    const hitter = assignments.outside1 || assignments.outside2;
+    if (setter && hitter && setter !== hitter) {
+      return [
+        {
+          inPlayerId: hitter,
+          outPlayerId: setter,
+          note: 'Optional 4–2 front-row attack look',
           accepted: false
         }
       ];

@@ -4,6 +4,15 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
   base: './',
+  server: {
+    host: true,
+    // Allow phone demos via localtunnel / Cloudflare Tunnel hostnames.
+    allowedHosts: ['.loca.lt', '.trycloudflare.com']
+  },
+  preview: {
+    host: true,
+    allowedHosts: ['.loca.lt', '.trycloudflare.com']
+  },
   plugins: [
     react(),
     VitePWA({
